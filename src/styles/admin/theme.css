@@ -1,0 +1,591 @@
+/* ==========================================================================
+   Inso Admin Theme — Black (#111111), White (#ffffff), Gold/Bronze (#856d47)
+   ========================================================================== */
+
+:root {
+  --admin-black: #111111;
+  --admin-white: #ffffff;
+  --admin-bg: #f6f5f3;
+  --admin-accent: #856d47;
+  --admin-accent-hover: #6e5939;
+  --admin-accent-soft: rgba(133, 109, 71, 0.12);
+  --admin-border: #e5e2dc;
+  --admin-text: #111111;
+  --admin-muted: #5c5c5c;
+}
+
+body.admin,
+body.admin button,
+body.admin input,
+body.admin select,
+body.admin textarea {
+  background-color: var(--admin-bg);
+  color: var(--admin-text) !important;
+  font-family: var(--font-montserrat), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+body.admin {
+  background-color: var(--admin-bg) !important;
+}
+
+body.admin h1,
+body.admin h2,
+body.admin h3,
+body.admin h4,
+body.admin h5,
+body.admin h6,
+body.admin p,
+body.admin a,
+body.admin label,
+body.admin span:not(.fa):not(.fas):not(.far):not(.fab):not(.icon),
+body.admin td,
+body.admin th {
+  font-family: var(--font-montserrat), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+body.admin a {
+  color: var(--admin-accent);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+body.admin a:hover {
+  color: var(--admin-black);
+  text-decoration: none;
+}
+
+/* Sidebar */
+body.admin nav.sidebar {
+  background-color: var(--admin-white) !important;
+  border-right: 1px solid var(--admin-border) !important;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03) !important;
+}
+
+body.admin nav.sidebar .menu {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 20px 0 0 !important;
+  padding: 12px 16px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body.admin nav.sidebar .menu a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  padding: 12px 14px !important;
+  padding-left: 14px !important;
+  border-radius: 8px !important;
+  color: var(--admin-black) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  border-left: 4px solid transparent !important;
+  background: transparent !important;
+  position: relative !important;
+}
+
+body.admin nav.sidebar .menu a .icon {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  color: var(--admin-accent) !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+}
+
+body.admin nav.sidebar .menu a:hover {
+  background-color: var(--admin-accent-soft) !important;
+  color: var(--admin-black) !important;
+}
+
+body.admin nav.sidebar .menu a.active {
+  background-color: var(--admin-black) !important;
+  color: var(--admin-white) !important;
+  font-weight: 600 !important;
+  border-left: 4px solid var(--admin-accent) !important;
+}
+
+body.admin nav.sidebar .menu a.active .icon {
+  color: var(--admin-accent) !important;
+}
+
+/* Main Page Container */
+body.admin main.page {
+  background-color: var(--admin-bg) !important;
+  min-height: 100vh;
+}
+
+body.admin h1.title,
+body.admin .title {
+  color: var(--admin-black) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+body.admin hr {
+  border-top: 1px solid var(--admin-border) !important;
+}
+
+/* Cards */
+body.admin .card {
+  background-color: var(--admin-white) !important;
+  border: 1px solid var(--admin-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04) !important;
+  padding: 24px !important;
+  margin-bottom: 24px !important;
+}
+
+body.admin .card.primary {
+  background: var(--admin-black) !important;
+  border-color: var(--admin-black) !important;
+  border-bottom: 4px solid var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+body.admin .card.primary .title {
+  color: var(--admin-white) !important;
+  margin: 0 !important;
+  font-size: 24px !important;
+}
+
+body.admin .card.primary .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+body.admin .card.primary .link:hover {
+  background-color: var(--admin-accent-hover) !important;
+  color: var(--admin-white) !important;
+}
+
+body.admin .card.chart .title a {
+  color: var(--admin-black) !important;
+}
+
+body.admin .card.chart .title a:hover {
+  color: var(--admin-accent) !important;
+}
+
+/* Bar Graphs on Dashboard */
+body.admin .bar-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+body.admin .bar-graph .line-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  background: #faf9f7;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+}
+
+body.admin .bar-graph .line-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.admin .bar-graph .line-label {
+  color: var(--admin-black) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+  word-break: break-word;
+}
+
+body.admin .bar-graph .line-count {
+  color: var(--admin-white) !important;
+  background-color: var(--admin-black) !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  padding: 2px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+body.admin .bar-graph .line-track {
+  width: 100%;
+  height: 6px;
+  background-color: #e8e4dc;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+body.admin .bar-graph .line-fill {
+  height: 100%;
+  background-color: var(--admin-accent);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Buttons */
+body.admin .btn-primary,
+body.admin .btn.btn-primary {
+  background-color: var(--admin-accent) !important;
+  border-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  padding: 9px 20px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em;
+  box-shadow: none !important;
+}
+
+body.admin .btn-primary:hover,
+body.admin .btn.btn-primary:hover,
+body.admin .btn-primary:focus {
+  background-color: var(--admin-accent-hover) !important;
+  border-color: var(--admin-accent-hover) !important;
+  color: var(--admin-white) !important;
+}
+
+body.admin .btn-default,
+body.admin .btn-secondary {
+  background-color: var(--admin-white) !important;
+  border: 1px solid var(--admin-border) !important;
+  color: var(--admin-black) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+
+body.admin .btn-default:hover,
+body.admin .btn-secondary:hover {
+  background-color: var(--admin-black) !important;
+  border-color: var(--admin-black) !important;
+  color: var(--admin-white) !important;
+}
+
+body.admin .btn-link,
+body.admin .btn.btn-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--admin-accent) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: var(--admin-accent) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  margin-top: 8px !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+}
+
+body.admin .btn-link:hover,
+body.admin .btn.btn-link:hover {
+  color: var(--admin-white) !important;
+  background: var(--admin-accent) !important;
+  background-color: var(--admin-accent) !important;
+}
+
+/* Modal Styling */
+body.admin .admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background-color: rgba(17, 17, 17, 0.65);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+body.admin .admin-modal-dialog {
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+}
+
+body.admin .modal-content {
+  background-color: var(--admin-white) !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden;
+}
+
+body.admin .modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 16px 22px !important;
+  background-color: var(--admin-black) !important;
+  color: var(--admin-white) !important;
+  border-bottom: 3px solid var(--admin-accent) !important;
+}
+
+body.admin .modal-header .modal-title {
+  color: var(--admin-white) !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  margin: 0 !important;
+}
+
+body.admin .modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: var(--admin-white) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+body.admin .modal-close-btn:hover {
+  background-color: var(--admin-accent) !important;
+  border-color: var(--admin-accent) !important;
+}
+
+body.admin .modal-body {
+  padding: 20px 22px !important;
+  background-color: var(--admin-white) !important;
+}
+
+body.admin .modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  padding: 14px 22px !important;
+  background-color: #faf9f7 !important;
+  border-top: 1px solid var(--admin-border) !important;
+}
+
+/* Forms & Inputs */
+body.admin .form-group label {
+  color: var(--admin-black) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  margin-bottom: 6px !important;
+  display: inline-block;
+}
+
+body.admin .form-control {
+  background-color: var(--admin-white) !important;
+  border: 1px solid #d4d0c8 !important;
+  border-radius: 6px !important;
+  color: var(--admin-black) !important;
+  font-size: 14px !important;
+  padding: 9px 12px !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+body.admin .form-control:focus {
+  border-color: var(--admin-accent) !important;
+  box-shadow: 0 0 0 3px var(--admin-accent-soft) !important;
+}
+
+body.admin .form-control[readonly] {
+  background-color: #f3f1ed !important;
+  color: var(--admin-muted) !important;
+}
+
+body.admin .form-text.text-muted {
+  color: var(--admin-muted) !important;
+  font-size: 12px !important;
+  margin-top: 4px !important;
+}
+
+body.admin h4 b {
+  color: var(--admin-black) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* Settings Nav Pills */
+body.admin .nav-pills {
+  background-color: var(--admin-white);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  padding: 6px;
+  gap: 6px;
+  margin-bottom: 24px !important;
+}
+
+body.admin .nav-pills .nav-link {
+  background-color: transparent !important;
+  color: var(--admin-black) !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  padding: 10px 16px !important;
+  cursor: pointer;
+  transition: all 0.2s ease !important;
+}
+
+body.admin .nav-pills .nav-link:hover {
+  background-color: var(--admin-accent-soft) !important;
+  color: var(--admin-black) !important;
+}
+
+body.admin .nav-pills .nav-link.active {
+  background-color: var(--admin-black) !important;
+  color: var(--admin-white) !important;
+  border-color: var(--admin-black) !important;
+  border-bottom: 3px solid var(--admin-accent) !important;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.12) !important;
+}
+
+body.admin .tab-content {
+  background-color: var(--admin-white);
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+/* Leads Table */
+body.admin .portlet.light.bordered {
+  background-color: var(--admin-white) !important;
+  border: 1px solid var(--admin-border) !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04) !important;
+}
+
+body.admin table.table {
+  border-color: var(--admin-border) !important;
+  margin-bottom: 0 !important;
+}
+
+body.admin table.table thead th {
+  background-color: var(--admin-black) !important;
+  color: var(--admin-white) !important;
+  border-color: #2a2a2a !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  padding: 12px 14px !important;
+}
+
+body.admin table.table tbody td {
+  color: var(--admin-black) !important;
+  border-color: var(--admin-border) !important;
+  font-size: 13.5px !important;
+  padding: 11px 14px !important;
+  vertical-align: middle !important;
+}
+
+body.admin table.table-striped tbody tr:nth-of-type(odd) {
+  background-color: #faf9f7 !important;
+}
+
+body.admin table.table-hover tbody tr:hover {
+  background-color: var(--admin-accent-soft) !important;
+}
+
+/* Pagination */
+body.admin .pagination-wrapper {
+  margin-top: 18px;
+}
+
+body.admin .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Alerts / Toasts */
+body.admin .alert-success {
+  background-color: var(--admin-black) !important;
+  border-color: var(--admin-accent) !important;
+  border-left: 4px solid var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+  border-radius: 8px;
+}
+
+/* Login Page */
+body.admin#adminlogin .login-detail.card {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+  border: 1px solid var(--admin-border) !important;
+}
+
+body.admin#adminlogin .login-title {
+  background: var(--admin-black) !important;
+  border-bottom: 4px solid var(--admin-accent);
+  padding: 32px 24px !important;
+}
+
+body.admin#adminlogin .login-title h1 {
+  color: var(--admin-white) !important;
+  font-weight: 700 !important;
+}
+
+body.admin#adminlogin .login-form {
+  padding: 28px !important;
+  background: var(--admin-white) !important;
+}
+
+body.admin#adminlogin #login-form-submit {
+  background-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  padding: 10px 28px !important;
+  border: none !important;
+}
+
+body.admin#adminlogin #login-form-submit:hover {
+  background-color: var(--admin-black) !important;
+}
+
+/* Footer */
+body.admin main.page footer {
+  color: var(--admin-muted) !important;
+}
+
+body.admin main.page footer a {
+  color: var(--admin-accent) !important;
+  font-weight: 600;
+}
+
