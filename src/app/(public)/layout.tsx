@@ -1,5 +1,5 @@
 import "@/styles/public/base.css";
-import "@/styles/public/splide.css";
+import "@splidejs/splide/css";
 import "@/styles/public/custom.css";
 import "@/styles/public/responsive.css";
 import { PublicScripts } from "@/components/PublicScripts";
