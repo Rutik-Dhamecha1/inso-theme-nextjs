@@ -14,53 +14,53 @@
   --admin-muted: #5c5c5c;
 }
 
-body.admin,
-body.admin button,
-body.admin input,
-body.admin select,
-body.admin textarea {
+#admin-root,
+#admin-root button,
+#admin-root input,
+#admin-root select,
+#admin-root textarea {
   background-color: var(--admin-bg);
   color: var(--admin-text) !important;
   font-family: var(--font-montserrat), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
-body.admin {
+#admin-root {
   background-color: var(--admin-bg) !important;
 }
 
-body.admin h1,
-body.admin h2,
-body.admin h3,
-body.admin h4,
-body.admin h5,
-body.admin h6,
-body.admin p,
-body.admin a,
-body.admin label,
-body.admin span:not(.fa):not(.fas):not(.far):not(.fab):not(.icon),
-body.admin td,
-body.admin th {
+#admin-root h1,
+#admin-root h2,
+#admin-root h3,
+#admin-root h4,
+#admin-root h5,
+#admin-root h6,
+#admin-root p,
+#admin-root a,
+#admin-root label,
+#admin-root span:not(.fa):not(.fas):not(.far):not(.fab):not(.icon),
+#admin-root td,
+#admin-root th {
   font-family: var(--font-montserrat), "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
-body.admin a {
+#admin-root a {
   color: var(--admin-accent);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-body.admin a:hover {
+#admin-root a:hover {
   color: var(--admin-black);
   text-decoration: none;
 }
 
 /* Sidebar */
-body.admin nav.sidebar {
+#admin-root nav.sidebar {
   background-color: var(--admin-white) !important;
   border-right: 1px solid var(--admin-border) !important;
   box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03) !important;
 }
 
-body.admin nav.sidebar .menu {
+#admin-root nav.sidebar .menu {
   max-width: none !important;
   width: 100% !important;
   margin: 20px 0 0 !important;
@@ -71,7 +71,7 @@ body.admin nav.sidebar .menu {
   gap: 6px;
 }
 
-body.admin nav.sidebar .menu a {
+#admin-root nav.sidebar .menu a {
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
@@ -90,7 +90,7 @@ body.admin nav.sidebar .menu a {
   position: relative !important;
 }
 
-body.admin nav.sidebar .menu a .icon {
+#admin-root nav.sidebar .menu a .icon {
   position: static !important;
   top: auto !important;
   left: auto !important;
@@ -106,41 +106,41 @@ body.admin nav.sidebar .menu a .icon {
   font-size: 15px !important;
 }
 
-body.admin nav.sidebar .menu a:hover {
+#admin-root nav.sidebar .menu a:hover {
   background-color: var(--admin-accent-soft) !important;
   color: var(--admin-black) !important;
 }
 
-body.admin nav.sidebar .menu a.active {
+#admin-root nav.sidebar .menu a.active {
   background-color: var(--admin-black) !important;
   color: var(--admin-white) !important;
   font-weight: 600 !important;
   border-left: 4px solid var(--admin-accent) !important;
 }
 
-body.admin nav.sidebar .menu a.active .icon {
+#admin-root nav.sidebar .menu a.active .icon {
   color: var(--admin-accent) !important;
 }
 
 /* Main Page Container */
-body.admin main.page {
+#admin-root main.page {
   background-color: var(--admin-bg) !important;
   min-height: 100vh;
 }
 
-body.admin h1.title,
-body.admin .title {
+#admin-root h1.title,
+#admin-root .title {
   color: var(--admin-black) !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em;
 }
 
-body.admin hr {
+#admin-root hr {
   border-top: 1px solid var(--admin-border) !important;
 }
 
 /* Cards */
-body.admin .card {
+#admin-root .card {
   background-color: var(--admin-white) !important;
   border: 1px solid var(--admin-border) !important;
   border-radius: 10px !important;
@@ -149,7 +149,7 @@ body.admin .card {
   margin-bottom: 24px !important;
 }
 
-body.admin .card.primary {
+#admin-root .card.primary {
   background: var(--admin-black) !important;
   border-color: var(--admin-black) !important;
   border-bottom: 4px solid var(--admin-accent) !important;
@@ -161,13 +161,13 @@ body.admin .card.primary {
   gap: 16px;
 }
 
-body.admin .card.primary .title {
+#admin-root .card.primary .title {
   color: var(--admin-white) !important;
   margin: 0 !important;
   font-size: 24px !important;
 }
 
-body.admin .card.primary .link {
+#admin-root .card.primary .link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -179,28 +179,28 @@ body.admin .card.primary .link {
   font-size: 13px;
 }
 
-body.admin .card.primary .link:hover {
+#admin-root .card.primary .link:hover {
   background-color: var(--admin-accent-hover) !important;
   color: var(--admin-white) !important;
 }
 
-body.admin .card.chart .title a {
+#admin-root .card.chart .title a {
   color: var(--admin-black) !important;
 }
 
-body.admin .card.chart .title a:hover {
+#admin-root .card.chart .title a:hover {
   color: var(--admin-accent) !important;
 }
 
 /* Bar Graphs on Dashboard */
-body.admin .bar-graph {
+#admin-root .bar-graph {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
 }
 
-body.admin .bar-graph .line-item {
+#admin-root .bar-graph .line-item {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -210,14 +210,14 @@ body.admin .bar-graph .line-item {
   border-radius: 8px;
 }
 
-body.admin .bar-graph .line-head {
+#admin-root .bar-graph .line-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
-body.admin .bar-graph .line-label {
+#admin-root .bar-graph .line-label {
   color: var(--admin-black) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
@@ -225,7 +225,7 @@ body.admin .bar-graph .line-label {
   word-break: break-word;
 }
 
-body.admin .bar-graph .line-count {
+#admin-root .bar-graph .line-count {
   color: var(--admin-white) !important;
   background-color: var(--admin-black) !important;
   font-weight: 700 !important;
@@ -235,7 +235,7 @@ body.admin .bar-graph .line-count {
   flex-shrink: 0;
 }
 
-body.admin .bar-graph .line-track {
+#admin-root .bar-graph .line-track {
   width: 100%;
   height: 6px;
   background-color: #e8e4dc;
@@ -243,7 +243,7 @@ body.admin .bar-graph .line-track {
   overflow: hidden;
 }
 
-body.admin .bar-graph .line-fill {
+#admin-root .bar-graph .line-fill {
   height: 100%;
   background-color: var(--admin-accent);
   border-radius: 999px;
@@ -251,8 +251,8 @@ body.admin .bar-graph .line-fill {
 }
 
 /* Buttons */
-body.admin .btn-primary,
-body.admin .btn.btn-primary {
+#admin-root .btn-primary,
+#admin-root .btn.btn-primary {
   background-color: var(--admin-accent) !important;
   border-color: var(--admin-accent) !important;
   color: var(--admin-white) !important;
@@ -264,16 +264,16 @@ body.admin .btn.btn-primary {
   box-shadow: none !important;
 }
 
-body.admin .btn-primary:hover,
-body.admin .btn.btn-primary:hover,
-body.admin .btn-primary:focus {
+#admin-root .btn-primary:hover,
+#admin-root .btn.btn-primary:hover,
+#admin-root .btn-primary:focus {
   background-color: var(--admin-accent-hover) !important;
   border-color: var(--admin-accent-hover) !important;
   color: var(--admin-white) !important;
 }
 
-body.admin .btn-default,
-body.admin .btn-secondary {
+#admin-root .btn-default,
+#admin-root .btn-secondary {
   background-color: var(--admin-white) !important;
   border: 1px solid var(--admin-border) !important;
   color: var(--admin-black) !important;
@@ -281,15 +281,15 @@ body.admin .btn-secondary {
   font-weight: 600 !important;
 }
 
-body.admin .btn-default:hover,
-body.admin .btn-secondary:hover {
+#admin-root .btn-default:hover,
+#admin-root .btn-secondary:hover {
   background-color: var(--admin-black) !important;
   border-color: var(--admin-black) !important;
   color: var(--admin-white) !important;
 }
 
-body.admin .btn-link,
-body.admin .btn.btn-link {
+#admin-root .btn-link,
+#admin-root .btn.btn-link {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
@@ -309,15 +309,15 @@ body.admin .btn.btn-link {
   cursor: pointer;
 }
 
-body.admin .btn-link:hover,
-body.admin .btn.btn-link:hover {
+#admin-root .btn-link:hover,
+#admin-root .btn.btn-link:hover {
   color: var(--admin-white) !important;
   background: var(--admin-accent) !important;
   background-color: var(--admin-accent) !important;
 }
 
 /* Modal Styling */
-body.admin .admin-modal-backdrop {
+#admin-root .admin-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1050;
@@ -329,13 +329,13 @@ body.admin .admin-modal-backdrop {
   padding: 20px;
 }
 
-body.admin .admin-modal-dialog {
+#admin-root .admin-modal-dialog {
   width: 100%;
   max-width: 760px;
   margin: 0;
 }
 
-body.admin .modal-content {
+#admin-root .modal-content {
   background-color: var(--admin-white) !important;
   border-radius: 12px !important;
   border: 1px solid var(--admin-border) !important;
@@ -343,7 +343,7 @@ body.admin .modal-content {
   overflow: hidden;
 }
 
-body.admin .modal-header {
+#admin-root .modal-header {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -353,14 +353,14 @@ body.admin .modal-header {
   border-bottom: 3px solid var(--admin-accent) !important;
 }
 
-body.admin .modal-header .modal-title {
+#admin-root .modal-header .modal-title {
   color: var(--admin-white) !important;
   font-weight: 600 !important;
   font-size: 16px !important;
   margin: 0 !important;
 }
 
-body.admin .modal-close-btn {
+#admin-root .modal-close-btn {
   width: 32px;
   height: 32px;
   border-radius: 6px;
@@ -375,17 +375,17 @@ body.admin .modal-close-btn {
   padding: 0;
 }
 
-body.admin .modal-close-btn:hover {
+#admin-root .modal-close-btn:hover {
   background-color: var(--admin-accent) !important;
   border-color: var(--admin-accent) !important;
 }
 
-body.admin .modal-body {
+#admin-root .modal-body {
   padding: 20px 22px !important;
   background-color: var(--admin-white) !important;
 }
 
-body.admin .modal-footer {
+#admin-root .modal-footer {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -396,7 +396,7 @@ body.admin .modal-footer {
 }
 
 /* Forms & Inputs */
-body.admin .form-group label {
+#admin-root .form-group label {
   color: var(--admin-black) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
@@ -404,7 +404,7 @@ body.admin .form-group label {
   display: inline-block;
 }
 
-body.admin .form-control {
+#admin-root .form-control {
   background-color: var(--admin-white) !important;
   border: 1px solid #d4d0c8 !important;
   border-radius: 6px !important;
@@ -415,30 +415,30 @@ body.admin .form-control {
   box-shadow: none !important;
 }
 
-body.admin .form-control:focus {
+#admin-root .form-control:focus {
   border-color: var(--admin-accent) !important;
   box-shadow: 0 0 0 3px var(--admin-accent-soft) !important;
 }
 
-body.admin .form-control[readonly] {
+#admin-root .form-control[readonly] {
   background-color: #f3f1ed !important;
   color: var(--admin-muted) !important;
 }
 
-body.admin .form-text.text-muted {
+#admin-root .form-text.text-muted {
   color: var(--admin-muted) !important;
   font-size: 12px !important;
   margin-top: 4px !important;
 }
 
-body.admin h4 b {
+#admin-root h4 b {
   color: var(--admin-black) !important;
   font-size: 16px !important;
   font-weight: 700 !important;
 }
 
 /* Settings Nav Pills */
-body.admin .nav-pills {
+#admin-root .nav-pills {
   background-color: var(--admin-white);
   border: 1px solid var(--admin-border);
   border-radius: 10px;
@@ -447,7 +447,7 @@ body.admin .nav-pills {
   margin-bottom: 24px !important;
 }
 
-body.admin .nav-pills .nav-link {
+#admin-root .nav-pills .nav-link {
   background-color: transparent !important;
   color: var(--admin-black) !important;
   border: 1px solid transparent !important;
@@ -459,12 +459,12 @@ body.admin .nav-pills .nav-link {
   transition: all 0.2s ease !important;
 }
 
-body.admin .nav-pills .nav-link:hover {
+#admin-root .nav-pills .nav-link:hover {
   background-color: var(--admin-accent-soft) !important;
   color: var(--admin-black) !important;
 }
 
-body.admin .nav-pills .nav-link.active {
+#admin-root .nav-pills .nav-link.active {
   background-color: var(--admin-black) !important;
   color: var(--admin-white) !important;
   border-color: var(--admin-black) !important;
@@ -472,7 +472,7 @@ body.admin .nav-pills .nav-link.active {
   box-shadow: 0 2px 8px rgba(17, 17, 17, 0.12) !important;
 }
 
-body.admin .tab-content {
+#admin-root .tab-content {
   background-color: var(--admin-white);
   border: 1px solid var(--admin-border);
   border-radius: 10px;
@@ -480,7 +480,7 @@ body.admin .tab-content {
 }
 
 /* Leads Table */
-body.admin .portlet.light.bordered {
+#admin-root .portlet.light.bordered {
   background-color: var(--admin-white) !important;
   border: 1px solid var(--admin-border) !important;
   border-radius: 10px !important;
@@ -488,12 +488,12 @@ body.admin .portlet.light.bordered {
   box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04) !important;
 }
 
-body.admin table.table {
+#admin-root table.table {
   border-color: var(--admin-border) !important;
   margin-bottom: 0 !important;
 }
 
-body.admin table.table thead th {
+#admin-root table.table thead th {
   background-color: var(--admin-black) !important;
   color: var(--admin-white) !important;
   border-color: #2a2a2a !important;
@@ -505,7 +505,7 @@ body.admin table.table thead th {
   padding: 12px 14px !important;
 }
 
-body.admin table.table tbody td {
+#admin-root table.table tbody td {
   color: var(--admin-black) !important;
   border-color: var(--admin-border) !important;
   font-size: 13.5px !important;
@@ -513,20 +513,20 @@ body.admin table.table tbody td {
   vertical-align: middle !important;
 }
 
-body.admin table.table-striped tbody tr:nth-of-type(odd) {
+#admin-root table.table-striped tbody tr:nth-of-type(odd) {
   background-color: #faf9f7 !important;
 }
 
-body.admin table.table-hover tbody tr:hover {
+#admin-root table.table-hover tbody tr:hover {
   background-color: var(--admin-accent-soft) !important;
 }
 
 /* Pagination */
-body.admin .pagination-wrapper {
+#admin-root .pagination-wrapper {
   margin-top: 18px;
 }
 
-body.admin .pagination {
+#admin-root .pagination {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -534,7 +534,7 @@ body.admin .pagination {
 }
 
 /* Alerts / Toasts */
-body.admin .alert-success {
+#admin-root .alert-success {
   background-color: var(--admin-black) !important;
   border-color: var(--admin-accent) !important;
   border-left: 4px solid var(--admin-accent) !important;
@@ -543,30 +543,30 @@ body.admin .alert-success {
 }
 
 /* Login Page */
-body.admin#adminlogin .login-detail.card {
+#admin-root #adminlogin, #admin-root#adminlogin .login-detail.card {
   padding: 0 !important;
   overflow: hidden;
   border-radius: 12px !important;
   border: 1px solid var(--admin-border) !important;
 }
 
-body.admin#adminlogin .login-title {
+#admin-root #adminlogin, #admin-root#adminlogin .login-title {
   background: var(--admin-black) !important;
   border-bottom: 4px solid var(--admin-accent);
   padding: 32px 24px !important;
 }
 
-body.admin#adminlogin .login-title h1 {
+#admin-root #adminlogin, #admin-root#adminlogin .login-title h1 {
   color: var(--admin-white) !important;
   font-weight: 700 !important;
 }
 
-body.admin#adminlogin .login-form {
+#admin-root #adminlogin, #admin-root#adminlogin .login-form {
   padding: 28px !important;
   background: var(--admin-white) !important;
 }
 
-body.admin#adminlogin #login-form-submit {
+#admin-root #adminlogin, #admin-root#adminlogin #login-form-submit {
   background-color: var(--admin-accent) !important;
   color: var(--admin-white) !important;
   border-radius: 6px !important;
@@ -575,16 +575,16 @@ body.admin#adminlogin #login-form-submit {
   border: none !important;
 }
 
-body.admin#adminlogin #login-form-submit:hover {
+#admin-root #adminlogin, #admin-root#adminlogin #login-form-submit:hover {
   background-color: var(--admin-black) !important;
 }
 
 /* Footer */
-body.admin main.page footer {
+#admin-root main.page footer {
   color: var(--admin-muted) !important;
 }
 
-body.admin main.page footer a {
+#admin-root main.page footer a {
   color: var(--admin-accent) !important;
   font-weight: 600;
 }

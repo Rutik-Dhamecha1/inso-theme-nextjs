@@ -1,7 +1,21 @@
-import { CrmConfig, ICrmConfig } from "@/models";
-import { ensureSeeded } from "./seed";
 import { generateLogs } from "./logger";
 import { SiteSettingsMap } from "./settings";
+
+/**
+ * Static CRM Integration Configuration
+ * Edit this file directly to configure or toggle third-party CRM lead push.
+ */
+export const CRM_CONFIG = {
+  enabled: true,
+  endpoint_url: "https://realtyx.totalityre.com/api/leadsapi.php",
+  access_token: "s1d32f13sdfsdf3sd6f65adsf",
+  access_apikey: "s1d32f13sdfsdf3sd6f65adsf",
+  policycode: "P61619aa641d71",
+  project: "projectname",
+  lead_source: "Media Online",
+  lead_secondary_source: "Website",
+  lead_tertiary_source: "Microsite",
+} as const;
 
 export interface CrmLeadPayload {
   fname: string;
@@ -16,9 +30,7 @@ export async function pushLeadToCrm(
   lead: CrmLeadPayload,
   settings: SiteSettingsMap
 ): Promise<{ ok: boolean; response?: string }> {
-  await ensureSeeded();
-  const config = await CrmConfig.findOne({ key: "default" }).lean<ICrmConfig>();
-  if (!config || !config.enabled || !config.endpoint_url) {
+  if (!CRM_CONFIG.enabled || !CRM_CONFIG.endpoint_url) {
     return { ok: false, response: "CRM integration disabled or unconfigured" };
   }
 
@@ -31,13 +43,19 @@ export async function pushLeadToCrm(
       { Attribute: "LeadStatusSecondary", Value: "New" },
       { Attribute: "Mobile", Value: lead.phone },
       { Attribute: "Email", Value: lead.email },
-      { Attribute: "policycode", Value: config.policycode },
+      { Attribute: "policycode", Value: CRM_CONFIG.policycode },
     ],
     ProjectDetails: [
-      { Attribute: "Project", Value: config.project },
-      { Attribute: "LeadSource", Value: config.lead_source },
-      { Attribute: "LeadSecondarySource", Value: config.lead_secondary_source },
-      { Attribute: "LeadTertiarySource", Value: config.lead_tertiary_source },
+      { Attribute: "Project", Value: CRM_CONFIG.project },
+      { Attribute: "LeadSource", Value: CRM_CONFIG.lead_source },
+      {
+        Attribute: "LeadSecondarySource",
+        Value: CRM_CONFIG.lead_secondary_source,
+      },
+      {
+        Attribute: "LeadTertiarySource",
+        Value: CRM_CONFIG.lead_tertiary_source,
+      },
       { Attribute: "Notes", Value: siteurl },
       { Attribute: "Trackercode", Value: lead.tracker_code || "" },
       { Attribute: "gclid", Value: lead.gclid || "" },
@@ -47,12 +65,12 @@ export async function pushLeadToCrm(
   generateLogs("thirdpartyapi", postFields);
 
   try {
-    const urlObj = new URL(config.endpoint_url);
-    if (config.access_token) {
-      urlObj.searchParams.set("accesstoken", config.access_token);
+    const urlObj = new URL(CRM_CONFIG.endpoint_url);
+    if (CRM_CONFIG.access_token) {
+      urlObj.searchParams.set("accesstoken", CRM_CONFIG.access_token);
     }
-    if (config.access_apikey) {
-      urlObj.searchParams.set("accessapikey", config.access_apikey);
+    if (CRM_CONFIG.access_apikey) {
+      urlObj.searchParams.set("accessapikey", CRM_CONFIG.access_apikey);
     }
 
     const controller = new AbortController();
@@ -75,4 +93,3 @@ export async function pushLeadToCrm(
     return { ok: false, response: message };
   }
 }
-

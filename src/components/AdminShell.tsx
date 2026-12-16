@@ -50,7 +50,7 @@ export function AdminShell({
         type="image/x-icon"
       />
 
-      <div id="wrapper" className="clearfix">
+      <div id="wrapper" className={`clearfix ${page}`}>
         <div
           id="menu-trigger"
           className="menu-trigger insomenu-bars"
@@ -88,24 +88,14 @@ export function AdminShell({
                 <i className="icon fas fa-user-friends"></i> leads
               </Link>
               {userrole === "admin" ? (
-                <>
-                  <Link
-                    href="/admin/crm"
-                    className={`text-capitalize ${
-                      page === "admin-crm" ? "active" : ""
-                    }`}
-                  >
-                    <i className="icon fas fa-code"></i> CRM Integration
-                  </Link>
-                  <Link
-                    href="/admin/settings"
-                    className={`text-capitalize ${
-                      page === "admin-settings" ? "active" : ""
-                    }`}
-                  >
-                    <i className="icon fas fa-sliders-h"></i> settings
-                  </Link>
-                </>
+                <Link
+                  href="/admin/settings"
+                  className={`text-capitalize ${
+                    page === "admin-settings" ? "active" : ""
+                  }`}
+                >
+                  <i className="icon fas fa-sliders-h"></i> settings
+                </Link>
               ) : null}
               <a href="#logout" onClick={handleLogout}>
                 <i className="icon fas fa-sign-out-alt"></i> Logout

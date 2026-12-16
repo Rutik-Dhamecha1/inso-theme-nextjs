@@ -114,42 +114,6 @@ const LoginSchema = new Schema<ILogin>(
   { collection: "login", versionKey: false }
 );
 
-export interface ICrmConfig {
-  key: string;
-  enabled: boolean;
-  endpoint_url: string;
-  access_token: string;
-  access_apikey: string;
-  policycode: string;
-  project: string;
-  lead_source: string;
-  lead_secondary_source: string;
-  lead_tertiary_source: string;
-  raw_config: string;
-  updated_at: Date;
-}
-
-const CrmConfigSchema = new Schema<ICrmConfig>(
-  {
-    key: { type: String, default: "default", unique: true },
-    enabled: { type: Boolean, default: true },
-    endpoint_url: {
-      type: String,
-      default: "https://realtyx.totalityre.com/api/leadsapi.php",
-    },
-    access_token: { type: String, default: "s1d32f13sdfsdf3sd6f65adsf" },
-    access_apikey: { type: String, default: "s1d32f13sdfsdf3sd6f65adsf" },
-    policycode: { type: String, default: "P61619aa641d71" },
-    project: { type: String, default: "projectname" },
-    lead_source: { type: String, default: "Media Online" },
-    lead_secondary_source: { type: String, default: "Website" },
-    lead_tertiary_source: { type: String, default: "Microsite" },
-    raw_config: { type: String, default: "" },
-    updated_at: { type: Date, default: Date.now },
-  },
-  { collection: "crm_config", versionKey: false }
-);
-
 export const Lead: Model<ILead> =
   mongoose.models.Lead || mongoose.model<ILead>("Lead", LeadSchema);
 
@@ -161,8 +125,4 @@ export const Setting: Model<ISetting> =
 
 export const Login: Model<ILogin> =
   mongoose.models.Login || mongoose.model<ILogin>("Login", LoginSchema);
-
-export const CrmConfig: Model<ICrmConfig> =
-  mongoose.models.CrmConfig ||
-  mongoose.model<ICrmConfig>("CrmConfig", CrmConfigSchema);
 

@@ -20,7 +20,10 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className={`${montserrat.className} ${montserrat.variable}`}>
+    <div
+      id="admin-root"
+      className={`admin-root ${montserrat.className} ${montserrat.variable}`}
+    >
       {children}
     </div>
   );

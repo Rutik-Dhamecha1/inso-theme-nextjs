@@ -1,5 +1,5 @@
 import { connectDB } from "./mongodb";
-import { Setting, Login, CrmConfig } from "@/models";
+import { Setting, Login } from "@/models";
 
 const DEFAULT_SETTINGS = [
   { settings_id: 1, settings_key: "sitename", settings_value: "insomniacs", settings_title: "Site Name", settings_help_text: "Acme Astonia", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
@@ -56,22 +56,6 @@ const DEFAULT_SETTINGS = [
   { settings_id: 52, settings_key: "device", settings_value: "", settings_title: "Device", settings_help_text: "", settings_group: "Copyright Settings", settings_required: 0, settings_input_type: "text", status: 0 },
 ];
 
-const DEFAULT_CRM_RAW_CONFIG = JSON.stringify(
-  {
-    enabled: true,
-    endpoint_url: "https://realtyx.totalityre.com/api/leadsapi.php",
-    access_token: "s1d32f13sdfsdf3sd6f65adsf",
-    access_apikey: "s1d32f13sdfsdf3sd6f65adsf",
-    policycode: "P61619aa641d71",
-    project: "projectname",
-    lead_source: "Media Online",
-    lead_secondary_source: "Website",
-    lead_tertiary_source: "Microsite",
-  },
-  null,
-  2
-);
-
 let seededPromise: Promise<void> | null = null;
 
 export async function ensureSeeded(): Promise<void> {
@@ -105,24 +89,6 @@ export async function ensureSeeded(): Promise<void> {
           created_at: new Date(),
         },
       ]);
-    }
-
-    const crmCount = await CrmConfig.countDocuments();
-    if (crmCount === 0) {
-      await CrmConfig.create({
-        key: "default",
-        enabled: true,
-        endpoint_url: "https://realtyx.totalityre.com/api/leadsapi.php",
-        access_token: "s1d32f13sdfsdf3sd6f65adsf",
-        access_apikey: "s1d32f13sdfsdf3sd6f65adsf",
-        policycode: "P61619aa641d71",
-        project: "projectname",
-        lead_source: "Media Online",
-        lead_secondary_source: "Website",
-        lead_tertiary_source: "Microsite",
-        raw_config: DEFAULT_CRM_RAW_CONFIG,
-        updated_at: new Date(),
-      });
     }
   })().catch((err) => {
     seededPromise = null;
