@@ -45,6 +45,7 @@ export async function PATCH(
     }
 
     const xlFile = formData.get("xl_image") as File | null;
+    const lgFile = formData.get("lg_image") as File | null;
     const mdFile = formData.get("md_image") as File | null;
     const smFile = formData.get("sm_image") as File | null;
     const xsFile = formData.get("xs_image") as File | null;
@@ -53,8 +54,15 @@ export async function PATCH(
       const oldXl = existing.xl_image;
       const newXl = await saveBannerFile(xlFile, "xl");
       existing.xl_image = newXl;
-      existing.lg_image = newXl;
+      if (!existing.lg_image || existing.lg_image === oldXl) {
+        existing.lg_image = newXl;
+      }
       deleteBannerFile(oldXl);
+    }
+    if (lgFile && lgFile.size > 0) {
+      const oldLg = existing.lg_image;
+      existing.lg_image = await saveBannerFile(lgFile, "lg");
+      if (oldLg !== existing.xl_image) deleteBannerFile(oldLg);
     }
     if (mdFile && mdFile.size > 0) {
       const oldMd = existing.md_image;

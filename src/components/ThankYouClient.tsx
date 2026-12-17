@@ -17,6 +17,8 @@ export function ThankYouClient({
   const router = useRouter();
 
   useEffect(() => {
+    document.documentElement.classList.remove("is-active", "insomenu-active");
+    document.body.classList.remove("insomenu-active");
     document.body.classList.add("thankyou", "pt-0");
     return () => {
       document.body.classList.remove("thankyou", "pt-0");

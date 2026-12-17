@@ -10,6 +10,7 @@ interface BannerRow {
   banner_id: number;
   name: string;
   xl_image: string;
+  lg_image?: string;
   md_image?: string;
   sm_image?: string;
   xs_image?: string;
@@ -17,10 +18,11 @@ interface BannerRow {
   status: number;
 }
 
-type VariantKey = "xl" | "md" | "sm" | "xs";
+type VariantKey = "xl" | "lg" | "md" | "sm" | "xs";
 
 const VARIANTS: { key: VariantKey; label: string; hint: string }[] = [
   { key: "xl", label: "Desktop Image (XL)", hint: "Recommended: 1920×880px" },
+  { key: "lg", label: "Laptop Image (LG)", hint: "Recommended: 1350×700px" },
   { key: "md", label: "Tablet Image (MD)", hint: "Recommended: 1000×1000px" },
   { key: "sm", label: "Mobile Image (SM)", hint: "Recommended: 600×600px" },
   {
@@ -183,6 +185,7 @@ export function AdminBannersClient({
       fd.append("name", name.trim());
       fd.append("sort_order", String(sortOrder));
       if (files.xl) fd.append("xl_image", files.xl);
+      if (files.lg) fd.append("lg_image", files.lg);
       if (files.md) fd.append("md_image", files.md);
       if (files.sm) fd.append("sm_image", files.sm);
       if (files.xs) fd.append("xs_image", files.xs);
@@ -215,6 +218,7 @@ export function AdminBannersClient({
     setEditFiles({});
     setEditPreviews({
       xl: row.xl_image,
+      lg: row.lg_image || row.xl_image,
       md: row.md_image || row.xl_image,
       sm: row.sm_image || row.xl_image,
       xs: row.xs_image || row.xl_image,
@@ -232,6 +236,7 @@ export function AdminBannersClient({
       fd.append("name", editName.trim());
       fd.append("sort_order", String(editSortOrder));
       if (editFiles.xl) fd.append("xl_image", editFiles.xl);
+      if (editFiles.lg) fd.append("lg_image", editFiles.lg);
       if (editFiles.md) fd.append("md_image", editFiles.md);
       if (editFiles.sm) fd.append("sm_image", editFiles.sm);
       if (editFiles.xs) fd.append("xs_image", editFiles.xs);
@@ -317,12 +322,9 @@ export function AdminBannersClient({
                 </h4>
                 <hr className="mt-2 mb-4" />
                 <form onSubmit={handleAddSlide}>
-                  <div className="row">
+                  <div className="banner-variants-grid mb-3">
                     {VARIANTS.map((v) => (
-                      <div
-                        key={v.key}
-                        className="col-lg-3 col-md-6 col-sm-6 col-12 mb-3"
-                      >
+                      <div key={v.key}>
                         <ImageDropBox
                           label={v.label}
                           hint={v.hint}
@@ -566,12 +568,9 @@ export function AdminBannersClient({
                   </div>
                   <form onSubmit={handleSaveEdit}>
                     <div className="modal-body">
-                      <div className="row">
+                      <div className="banner-variants-grid mb-3">
                         {VARIANTS.map((v) => (
-                          <div
-                            key={v.key}
-                            className="col-lg-3 col-md-6 col-sm-6 col-12 mb-3"
-                          >
+                          <div key={v.key}>
                             <ImageDropBox
                               label={v.label}
                               previewUrl={editPreviews[v.key]}

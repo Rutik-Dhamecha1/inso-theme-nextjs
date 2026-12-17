@@ -114,7 +114,7 @@ export function Header({
     ILANDPAGE: "",
     VISITS: "1",
     tracker_code: "",
-    gclid: "",
+    gclid: ""
   });
 
   const [modalValues, setModalValues] = useState<FormValues>({
@@ -159,6 +159,10 @@ export function Header({
       document.documentElement.classList.remove("insomenu-active");
       document.body.classList.remove("insomenu-active");
     }
+    return () => {
+      document.documentElement.classList.remove("insomenu-active");
+      document.body.classList.remove("insomenu-active");
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -167,6 +171,9 @@ export function Header({
     } else {
       document.documentElement.classList.remove("is-active");
     }
+    return () => {
+      document.documentElement.classList.remove("is-active");
+    };
   }, [modalOpen]);
 
   useEffect(() => {
@@ -253,6 +260,7 @@ export function Header({
         }),
       });
       const data = await res.json();
+      document.documentElement.classList.remove("is-active", "insomenu-active");
       if (data.redirectUrl) {
         router.push(data.redirectUrl);
       } else {

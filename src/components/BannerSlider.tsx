@@ -41,7 +41,7 @@ export function BannerSlider({ banners }: { banners: PublicBannerSlide[] }) {
   if (!isMultiple && banners.length === 1) {
     return (
       <section id="section-banner" className="section section-banner p-0">
-        <div className="js-scroll fade-in-top scrolled">
+        <div>
           <BannerPicture slide={banners[0]} />
         </div>
       </section>
@@ -53,7 +53,7 @@ export function BannerSlider({ banners }: { banners: PublicBannerSlide[] }) {
       <div
         id="main-slider"
         ref={sliderRef}
-        className="splide js-scroll fade-in-top scrolled"
+        className="splide"
       >
         <div className="splide__track">
           <ul className="splide__list">

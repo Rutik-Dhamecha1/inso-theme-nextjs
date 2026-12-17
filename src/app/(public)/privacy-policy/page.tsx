@@ -38,7 +38,7 @@ export default async function PrivacyPolicyPage() {
 
       <section className="section section-cms">
         <div className="container">
-          <div className="cms-item js-scroll fade-in-bottom scrolled">
+          <div className="cms-item">
             <div className="section-title">
               <h2>Privacy Policy</h2>
             </div>

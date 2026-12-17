@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     const sortOrder = Number(formData.get("sort_order") || 1);
 
     const xlFile = formData.get("xl_image") as File | null;
+    const lgFile = formData.get("lg_image") as File | null;
     const mdFile = formData.get("md_image") as File | null;
     const smFile = formData.get("sm_image") as File | null;
     const xsFile = formData.get("xs_image") as File | null;
@@ -49,8 +50,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [xlUrl, mdUrl, smUrl, xsUrl] = await Promise.all([
+    const [xlUrl, lgUrl, mdUrl, smUrl, xsUrl] = await Promise.all([
       saveBannerFile(xlFile, "xl"),
+      saveBannerFile(lgFile, "lg"),
       saveBannerFile(mdFile, "md"),
       saveBannerFile(smFile, "sm"),
       saveBannerFile(xsFile, "xs"),
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
       banner_id: nextId,
       name,
       xl_image: xlUrl,
-      lg_image: xlUrl,
+      lg_image: lgUrl || xlUrl,
       md_image: mdUrl || xlUrl,
       sm_image: smUrl || mdUrl || xlUrl,
       xs_image: xsUrl || smUrl || xlUrl,

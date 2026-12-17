@@ -3,7 +3,7 @@ export function OverviewSection() {
     <section id="section-about-us" className="section section-about-us">
       <div className="container">
         <div className="columns is-multiline is-variable is-6 is-vcentered">
-          <div className="column is-12-mobile is-12-tablet is-6-desktop is-6-widescreen js-scroll fade-in-left scrolled">
+          <div className="column is-12-mobile is-12-tablet is-6-desktop is-6-widescreen">
             <picture>
               <img
                 src="https://images.unsplash.com/photo-1488972685288-c3fd157d7c7a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -13,7 +13,7 @@ export function OverviewSection() {
               />
             </picture>
           </div>
-          <div className="column is-12-mobile is-12-tablet is-6-desktop is-6-widescreen js-scroll fade-in-right scrolled">
+          <div className="column is-12-mobile is-12-tablet is-6-desktop is-6-widescreen">
             <div className="section-title">
               <h2>About Us</h2>
               <span className="title-tagline">

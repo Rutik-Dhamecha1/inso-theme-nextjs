@@ -138,11 +138,11 @@ export async function POST(req: NextRequest) {
     }
     generateLogs("dbtransaction", leadRecord);
 
-    // 2. Push to CRM (inc-crm flow)
-    const crmResult = await pushLeadToCrm(
-      { fname, lname, phone, email, tracker_code, gclid },
-      settings
-    );
+    // 2. Push to CRM (inc-crm flow) — comment below line for testing, uncomment for live
+    let crmResult: { ok: boolean; response?: string } = { ok: false };
+    
+    // When CRM is active this should be uncommented
+    // crmResult = await pushLeadToCrm({ fname, lname, phone, email, tracker_code, gclid }, settings);
 
     // 3. Send Email (leads-sendmail flow)
     const mailResult = await sendLeadEmail({ name, phone, email }, settings);
