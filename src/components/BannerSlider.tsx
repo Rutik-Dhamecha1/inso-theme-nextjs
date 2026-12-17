@@ -2,12 +2,28 @@
 
 import { useEffect, useRef } from "react";
 import Splide from "@splidejs/splide";
+import type { PublicBannerSlide } from "@/lib/banners";
 
-export function BannerSlider() {
+function BannerPicture({ slide }: { slide: PublicBannerSlide }) {
+  return (
+    <div className="banner-image">
+      <picture>
+        <source media="(max-width:480px)" srcSet={slide.xs} />
+        <source media="(max-width:600px)" srcSet={slide.sm} />
+        <source media="(max-width:1000px)" srcSet={slide.md} />
+        <source media="(max-width:1350px)" srcSet={slide.lg} />
+        <img src={slide.xl} width={1920} height={880} alt={slide.name} />
+      </picture>
+    </div>
+  );
+}
+
+export function BannerSlider({ banners }: { banners: PublicBannerSlide[] }) {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const isMultiple = banners.length > 1;
 
   useEffect(() => {
-    if (!sliderRef.current) return;
+    if (!isMultiple || !sliderRef.current) return;
     const splide = new Splide(sliderRef.current, {
       gap: "0px",
       type: "loop",
@@ -20,7 +36,17 @@ export function BannerSlider() {
     return () => {
       splide.destroy();
     };
-  }, []);
+  }, [isMultiple, banners]);
+
+  if (!isMultiple && banners.length === 1) {
+    return (
+      <section id="section-banner" className="section section-banner p-0">
+        <div className="js-scroll fade-in-top scrolled">
+          <BannerPicture slide={banners[0]} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="section-banner" className="section section-banner p-0">
@@ -31,60 +57,11 @@ export function BannerSlider() {
       >
         <div className="splide__track">
           <ul className="splide__list">
-            <li className="splide__slide">
-              <div className="banner-image">
-                <picture>
-                  <source
-                    media="(max-width:600px)"
-                    srcSet="/images/banner/banner-1-sm.webp"
-                    type="image/webp"
-                  />
-                  <source
-                    media="(max-width:1000px)"
-                    srcSet="/images/banner/banner-1-md.webp"
-                    type="image/webp"
-                  />
-                  <source
-                    media="(max-width:1350px)"
-                    srcSet="/images/banner/banner-1-lg.webp"
-                    type="image/webp"
-                  />
-                  <img
-                    src="/images/banner/banner-1-xl.webp"
-                    width={1920}
-                    height={880}
-                    alt="Banner"
-                  />
-                </picture>
-              </div>
-            </li>
-            <li className="splide__slide">
-              <div className="banner-image">
-                <picture>
-                  <source
-                    media="(max-width:600px)"
-                    srcSet="/images/banner/banner-2-sm.webp"
-                    type="image/webp"
-                  />
-                  <source
-                    media="(max-width:1000px)"
-                    srcSet="/images/banner/banner-2-md.webp"
-                    type="image/webp"
-                  />
-                  <source
-                    media="(max-width:1350px)"
-                    srcSet="/images/banner/banner-2-lg.webp"
-                    type="image/webp"
-                  />
-                  <img
-                    src="/images/banner/banner-2-xl.webp"
-                    width={1920}
-                    height={880}
-                    alt="Banner"
-                  />
-                </picture>
-              </div>
-            </li>
+            {banners.map((slide) => (
+              <li key={slide.id} className="splide__slide">
+                <BannerPicture slide={slide} />
+              </li>
+            ))}
           </ul>
         </div>
         <div className="splide__arrows">
@@ -135,4 +112,3 @@ export function BannerSlider() {
     </section>
   );
 }
-

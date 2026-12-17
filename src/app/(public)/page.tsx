@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSettingsMap } from "@/lib/settings";
+import { getActiveBanners } from "@/lib/banners";
 import { PublicHeadAssets } from "@/components/PublicHeadAssets";
 import { Header } from "@/components/Header";
 import { BannerSlider } from "@/components/BannerSlider";
@@ -30,7 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const settings = await getSettingsMap();
+  const [settings, banners] = await Promise.all([
+    getSettingsMap(),
+    getActiveBanners(),
+  ]);
 
   return (
     <div id="home">
@@ -52,7 +56,7 @@ export default async function HomePage() {
       />
 
       <main>
-        <BannerSlider />
+        <BannerSlider banners={banners} />
         <OverviewSection />
       </main>
 

@@ -114,6 +114,35 @@ const LoginSchema = new Schema<ILogin>(
   { collection: "login", versionKey: false }
 );
 
+export interface IBanner {
+  banner_id: number;
+  name: string;
+  xl_image: string;
+  lg_image?: string;
+  md_image?: string;
+  sm_image?: string;
+  xs_image?: string;
+  sort_order: number;
+  status: number;
+  created_at: Date;
+}
+
+const BannerSchema = new Schema<IBanner>(
+  {
+    banner_id: { type: Number, required: true },
+    name: { type: String, required: true },
+    xl_image: { type: String, required: true },
+    lg_image: { type: String, default: "" },
+    md_image: { type: String, default: "" },
+    sm_image: { type: String, default: "" },
+    xs_image: { type: String, default: "" },
+    sort_order: { type: Number, default: 1 },
+    status: { type: Number, default: 1 },
+    created_at: { type: Date, default: Date.now },
+  },
+  { collection: "banners", versionKey: false }
+);
+
 export const Lead: Model<ILead> =
   mongoose.models.Lead || mongoose.model<ILead>("Lead", LeadSchema);
 
@@ -125,4 +154,7 @@ export const Setting: Model<ISetting> =
 
 export const Login: Model<ILogin> =
   mongoose.models.Login || mongoose.model<ILogin>("Login", LoginSchema);
+
+export const Banner: Model<IBanner> =
+  mongoose.models.Banner || mongoose.model<IBanner>("Banner", BannerSchema);
 

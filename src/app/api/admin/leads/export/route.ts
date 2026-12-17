@@ -51,10 +51,14 @@ export async function GET() {
   await ensureSeeded();
   const leads = await Lead.find().sort({ created_at: -1 }).lean();
 
-  const headerRow = CSV_COLUMNS.join(",");
-  const dataRows = leads.map((lead) =>
+  const headerRow = CSV_COLUMNS.map((col) => (col === "_id" ? "id" : col)).join(
+    ","
+  );
+  const dataRows = leads.map((lead, idx) =>
     CSV_COLUMNS.map((col) =>
-      escapeCsvCell((lead as Record<string, unknown>)[col])
+      col === "_id"
+        ? String(idx + 1)
+        : escapeCsvCell((lead as Record<string, unknown>)[col])
     ).join(",")
   );
   const csv = [headerRow, ...dataRows].join("\r\n");

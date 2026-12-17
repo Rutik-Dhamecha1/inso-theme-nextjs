@@ -6,22 +6,20 @@ import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
-  Filler,
+  BarElement,
+  ArcElement,
   Title,
   Tooltip,
   Legend,
 } from "chart.js";
-import { Line } from "react-chartjs-2";
+import { Bar, Doughnut } from "react-chartjs-2";
 import { AdminShell } from "./AdminShell";
 
 ChartJS.register(
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
-  Filler,
+  BarElement,
+  ArcElement,
   Title,
   Tooltip,
   Legend
@@ -47,19 +45,26 @@ interface DashboardData {
 function BarGraphCard({
   id,
   title,
+  icon,
   items,
 }: {
   id: string;
   title: string;
+  icon: string;
   items: GroupItem[];
 }) {
   const maxViews = Math.max(1, ...items.map((i) => i.views));
   return (
-    <div id={id} className="card">
-      <h1 className="title">{title}</h1>
+    <div id={id} className="card dash-breakdown-card">
+      <div className="dash-card-head">
+        <h2 className="dash-card-title">
+          <i className={`fas ${icon}`}></i>
+          <span>{title}</span>
+        </h2>
+      </div>
       <div className="bar-graph">
         {items.length === 0 ? (
-          <p className="text-muted">No data yet</p>
+          <p className="text-muted mb-0">No data yet</p>
         ) : (
           items.map((item, idx) => {
             const pct = Math.min(100, Math.max(6, (item.views * 100) / maxViews));
@@ -88,6 +93,14 @@ function BarGraphCard({
   );
 }
 
+const DOUGHNUT_COLORS = [
+  "#111111",
+  "#856d47",
+  "#c4b08b",
+  "#4a4a4a",
+  "#d8d2c7",
+];
+
 export function AdminDashboardClient({
   username,
   userrole,
@@ -104,116 +117,227 @@ export function AdminDashboardClient({
       .catch(console.error);
   }, []);
 
+  const topSource = data?.sources?.[0]?.label || "—";
+  const topBrowser = data?.browsers?.[0]?.label || "—";
+  const topDevice = data?.devices?.[0]?.label || "—";
+
+  const doughnutItems =
+    data?.browsers && data.browsers.length > 0
+      ? data.browsers
+      : [{ label: "No Data", views: 1 }];
+
   return (
     <AdminShell page="admin-dashboard" username={username} userrole={userrole}>
       <div className="card primary">
         <h1 className="title">Welcome to the insomniacs Admin!</h1>
         <span>
-          <Link href="/" className="link" target="_blank" style={{ color: "#fff" }}>
+          <Link href="/" className="link" target="_blank">
             View Homepage <i className="icon fas fa-arrow-right"></i>
           </Link>
         </span>
       </div>
 
-      <div className="card chart" id="views-chart">
-        <h1 className="title">
-          <Link href="/admin/leads">{data ? data.totalLeads : 0} Leads</Link>
-        </h1>
-        <div className="chart-Container p-4" style={{ height: "370px" }}>
-          {data ? (
-            <Line
-              data={{
-                labels: data.dataLabels,
-                datasets: [
-                  {
-                    label: "Number of Leads",
-                    data: data.dataPoints,
-                    borderColor: "#856d47",
-                    backgroundColor: "rgba(133, 109, 71, 0.14)",
-                    fill: true,
-                    pointBackgroundColor: "#111111",
-                    pointBorderColor: "#856d47",
-                    pointRadius: 5,
-                    pointHoverRadius: 7,
-                    borderWidth: 2.5,
-                    tension: 0.3,
-                  },
-                ],
-              }}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                  legend: {
-                    labels: {
-                      color: "#111111",
-                      font: { weight: "bold" },
-                    },
-                  },
-                },
-                scales: {
-                  x: {
-                    grid: { color: "#f0ede8" },
-                    ticks: { color: "#4a4a4a" },
-                  },
-                  y: {
-                    beginAtZero: true,
-                    grid: { color: "#f0ede8" },
-                    ticks: { precision: 0, color: "#4a4a4a" },
-                  },
-                },
-              }}
-            />
-          ) : (
-            <p className="text-muted">Loading chart...</p>
-          )}
+      {/* KPI Summary Strip */}
+      <div className="dash-kpi-grid">
+        <Link href="/admin/leads" className="card dash-kpi-card">
+          <div className="dash-kpi-icon">
+            <i className="fas fa-users"></i>
+          </div>
+          <div className="dash-kpi-meta">
+            <span className="dash-kpi-label">Total Leads</span>
+            <strong className="dash-kpi-value">
+              {data ? data.totalLeads : 0}
+            </strong>
+          </div>
+        </Link>
+
+        <div className="card dash-kpi-card">
+          <div className="dash-kpi-icon">
+            <i className="fas fa-bullhorn"></i>
+          </div>
+          <div className="dash-kpi-meta">
+            <span className="dash-kpi-label">Top Source</span>
+            <strong className="dash-kpi-value dash-kpi-text">
+              {topSource}
+            </strong>
+          </div>
+        </div>
+
+        <div className="card dash-kpi-card">
+          <div className="dash-kpi-icon">
+            <i className="fas fa-globe"></i>
+          </div>
+          <div className="dash-kpi-meta">
+            <span className="dash-kpi-label">Top Browser</span>
+            <strong className="dash-kpi-value dash-kpi-text">
+              {topBrowser}
+            </strong>
+          </div>
+        </div>
+
+        <div className="card dash-kpi-card">
+          <div className="dash-kpi-icon">
+            <i className="fas fa-desktop"></i>
+          </div>
+          <div className="dash-kpi-meta">
+            <span className="dash-kpi-label">Top Platform</span>
+            <strong className="dash-kpi-value dash-kpi-text">
+              {topDevice}
+            </strong>
+          </div>
         </div>
       </div>
 
-      <div className="row">
-        <div className="col-sm-12 col-md-12 col-lg-4 col-xl-4">
-          <BarGraphCard
-            id="source"
-            title="Source"
-            items={data?.sources || []}
-          />
-          <BarGraphCard
-            id="referrers"
-            title="Initial Referrer"
-            items={data?.mediums || []}
-          />
-          <BarGraphCard
-            id="devices"
-            title="Devices"
-            items={data?.devices || []}
-          />
+      {/* Main Charts Row */}
+      <div className="row dash-charts-row">
+        <div className="col-lg-8 col-md-12 mb-4">
+          <div className="card chart dash-chart-card" id="views-chart">
+            <div className="dash-card-head">
+              <h2 className="dash-card-title">
+                <i className="fas fa-chart-bar"></i>
+                <span>Daywise Leads Overview</span>
+              </h2>
+              <Link href="/admin/leads" className="dash-view-all">
+                View All Leads <i className="fas fa-arrow-right ml-1"></i>
+              </Link>
+            </div>
+            <div className="dash-chart-box">
+              {data ? (
+                <Bar
+                  data={{
+                    labels:
+                      data.dataLabels.length > 0
+                        ? data.dataLabels
+                        : ["No Leads"],
+                    datasets: [
+                      {
+                        label: "Leads",
+                        data:
+                          data.dataPoints.length > 0 ? data.dataPoints : [0],
+                        backgroundColor: "#856d47",
+                        hoverBackgroundColor: "#111111",
+                        borderRadius: 8,
+                        maxBarThickness: 54,
+                      },
+                    ],
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: { display: false },
+                    },
+                    scales: {
+                      x: {
+                        grid: { display: false },
+                        ticks: { color: "#4a4a4a", font: { weight: "bold" } },
+                      },
+                      y: {
+                        beginAtZero: true,
+                        grid: { color: "#f0ede8" },
+                        ticks: { precision: 0, color: "#4a4a4a" },
+                      },
+                    },
+                  }}
+                />
+              ) : (
+                <p className="text-muted">Loading chart...</p>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="col-sm-12 col-md-12 col-lg-4 col-xl-4">
-          <BarGraphCard
-            id="medium"
-            title="Medium"
-            items={data?.mediums || []}
-          />
-          <BarGraphCard
-            id="browsers"
-            title="Browser Name"
-            items={data?.browsers || []}
-          />
+
+        <div className="col-lg-4 col-md-12 mb-4">
+          <div className="card chart dash-chart-card">
+            <div className="dash-card-head">
+              <h2 className="dash-card-title">
+                <i className="fas fa-chart-pie"></i>
+                <span>Browser Share</span>
+              </h2>
+            </div>
+            <div className="dash-chart-box">
+              {data ? (
+                <Doughnut
+                  data={{
+                    labels: doughnutItems.map((b) => b.label),
+                    datasets: [
+                      {
+                        data: doughnutItems.map((b) => b.views),
+                        backgroundColor: DOUGHNUT_COLORS,
+                        borderColor: "#ffffff",
+                        borderWidth: 3,
+                      },
+                    ],
+                  }}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "64%",
+                    plugins: {
+                      legend: {
+                        position: "bottom",
+                        labels: {
+                          color: "#111111",
+                          padding: 16,
+                          usePointStyle: true,
+                        },
+                      },
+                    },
+                  }}
+                />
+              ) : (
+                <p className="text-muted">Loading chart...</p>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="col-sm-12 col-md-12 col-lg-4 col-xl-4">
-          <BarGraphCard
-            id="campaign"
-            title="Campaign"
-            items={data?.campaigns || []}
-          />
-          <BarGraphCard
-            id="platform"
-            title="Browser Platform"
-            items={data?.landingPages || []}
-          />
-        </div>
+      </div>
+
+      {/* Equal-Height Breakdown Grid */}
+      <div className="dash-breakdown-grid">
+        <BarGraphCard
+          id="source"
+          title="Source"
+          icon="fa-bullseye"
+          items={data?.sources || []}
+        />
+        <BarGraphCard
+          id="medium"
+          title="Medium"
+          icon="fa-layer-group"
+          items={data?.mediums || []}
+        />
+        <BarGraphCard
+          id="campaign"
+          title="Campaign"
+          icon="fa-flag"
+          items={data?.campaigns || []}
+        />
+        <BarGraphCard
+          id="referrers"
+          title="Initial Referrer"
+          icon="fa-link"
+          items={data?.mediums || []}
+        />
+        <BarGraphCard
+          id="browsers"
+          title="Browser Name"
+          icon="fa-compass"
+          items={data?.browsers || []}
+        />
+        <BarGraphCard
+          id="devices"
+          title="Devices"
+          icon="fa-laptop"
+          items={data?.devices || []}
+        />
+        <BarGraphCard
+          id="platform"
+          title="Landing Page"
+          icon="fa-window-maximize"
+          items={data?.landingPages || []}
+        />
       </div>
     </AdminShell>
   );
 }
-

@@ -115,161 +115,191 @@ export function AdminLeadsClient({
       <section id="content">
         <div className="content-wrap">
           <div id="data" className="clearfix">
-            <div className="row clearfix">
-              <div className="col-lg-6 col-md-6">
-                <h1 className="title text-capitalize">
-                  leads ({totalRecords})
-                </h1>
-              </div>
-              <div className="col-lg-6 col-md-6 text-right">
-                <a
-                  href="/api/admin/leads/export"
-                  className="btn btn-primary"
-                >
-                  Export
-                </a>
+            <div className="leads-toolbar card">
+              <div className="leads-toolbar-left">
+                <h1 className="title mb-0">Leads</h1>
+                <span className="leads-count-pill">{totalRecords} Total</span>
               </div>
 
-              <div className="col-lg-12 col-md-12 mt-3">
-                <form onSubmit={handleSearch} className="search-form mb-3">
-                  <div className="input-group">
+              <div className="leads-toolbar-right">
+                <form onSubmit={handleSearch} className="leads-search-form">
+                  <div className="leads-search-input-wrap">
+                    <i className="fas fa-search leads-search-icon"></i>
                     <input
                       type="text"
                       name="search"
-                      className="form-control"
-                      placeholder="Search in all records..."
+                      className="form-control leads-search-input"
+                      placeholder="Search name, email, phone, UTM..."
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                     />
-                    <span className="input-group-btn">
-                      <button className="btn btn-primary" type="submit">
-                        Search
-                      </button>
-                      {activeSearch ? (
-                        <button
-                          type="button"
-                          onClick={handleClear}
-                          className="btn btn-default ml-2"
-                        >
-                          Clear
-                        </button>
-                      ) : null}
-                    </span>
                   </div>
+                  <button className="btn btn-primary" type="submit">
+                    Search
+                  </button>
+                  {activeSearch ? (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      className="btn btn-default"
+                    >
+                      Clear
+                    </button>
+                  ) : null}
                 </form>
 
-                <div className="data-table-wrapper">
-                  <div className="portlet light bordered">
-                    <div
-                      className="portlet-body"
-                      style={{ overflowX: "auto" }}
-                    >
-                      <table
-                        className="table table-striped table-bordered table-hover"
-                        id="table-leads"
-                      >
-                        <thead>
-                          <tr>
-                            {COLUMNS.map((col) => (
-                              <th key={col.key} className="text-capitalize">
-                                {col.label}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {loading ? (
-                            <tr>
-                              <td
-                                colSpan={COLUMNS.length}
-                                className="text-center"
-                              >
-                                Loading leads...
-                              </td>
-                            </tr>
-                          ) : records.length === 0 ? (
-                            <tr>
-                              <td
-                                colSpan={COLUMNS.length}
-                                className="text-center"
-                              >
-                                No records found
-                              </td>
-                            </tr>
-                          ) : (
-                            records.map((row) => (
-                              <tr key={row._id}>
-                                {COLUMNS.map((col) => {
-                                  const raw = row[col.key];
-                                  const display =
-                                    col.key === "created_at" && raw
-                                      ? new Date(raw).toLocaleString()
-                                      : String(raw ?? "");
-                                  return <td key={col.key}>{display}</td>;
-                                })}
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-
-                      {totalPages > 1 ? (
-                        <div className="pagination-wrapper">
-                          <ul className="pagination">
-                            <li className={page <= 1 ? "disabled" : ""}>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-default"
-                                disabled={page <= 1}
-                                onClick={() => setPage(1)}
-                              >
-                                &laquo; First
-                              </button>
-                            </li>
-                            <li className={page <= 1 ? "disabled" : ""}>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-default"
-                                disabled={page <= 1}
-                                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                              >
-                                Prev
-                              </button>
-                            </li>
-                            <li className="active">
-                              <span className="btn btn-sm btn-primary">
-                                Page {page} of {totalPages}
-                              </span>
-                            </li>
-                            <li className={page >= totalPages ? "disabled" : ""}>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-default"
-                                disabled={page >= totalPages}
-                                onClick={() =>
-                                  setPage((p) => Math.min(totalPages, p + 1))
-                                }
-                              >
-                                Next
-                              </button>
-                            </li>
-                            <li className={page >= totalPages ? "disabled" : ""}>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-default"
-                                disabled={page >= totalPages}
-                                onClick={() => setPage(totalPages)}
-                              >
-                                Last &raquo;
-                              </button>
-                            </li>
-                          </ul>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
+                <a
+                  href="/api/admin/leads/export"
+                  className="btn leads-export-btn"
+                >
+                  <i className="fas fa-download"></i>
+                  <span>Export CSV</span>
+                </a>
               </div>
+            </div>
+
+            <div className="leads-table-card">
+              <div className="leads-table-scroll">
+                <table
+                  className="table table-hover leads-table"
+                  id="table-leads"
+                >
+                  <thead>
+                    <tr>
+                      {COLUMNS.map((col) => (
+                        <th key={col.key}>{col.label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <tr>
+                        <td colSpan={COLUMNS.length} className="leads-empty-cell">
+                          <i className="fas fa-spinner fa-spin mr-2"></i>
+                          Loading leads...
+                        </td>
+                      </tr>
+                    ) : records.length === 0 ? (
+                      <tr>
+                        <td colSpan={COLUMNS.length} className="leads-empty-cell">
+                          No leads found
+                        </td>
+                      </tr>
+                    ) : (
+                      records.map((row, rowIndex) => (
+                        <tr key={row._id}>
+                          {COLUMNS.map((col) => {
+                            if (col.key === "_id") {
+                              return (
+                                <td key={col.key}>
+                                  <span className="leads-id-badge">
+                                    {(page - 1) * 100 + rowIndex + 1}
+                                  </span>
+                                </td>
+                              );
+                            }
+                            if (col.key === "formtype") {
+                              const val = String(row.formtype || "enquire");
+                              return (
+                                <td key={col.key}>
+                                  <span className="leads-type-pill">{val}</span>
+                                </td>
+                              );
+                            }
+                            if (col.key === "email" && row.email) {
+                              return (
+                                <td key={col.key}>
+                                  <a
+                                    href={`mailto:${row.email}`}
+                                    className="leads-link"
+                                  >
+                                    {row.email}
+                                  </a>
+                                </td>
+                              );
+                            }
+                            if (col.key === "phone" && row.phone) {
+                              return (
+                                <td key={col.key} style={{ fontWeight: 600 }}>
+                                  {row.phone}
+                                </td>
+                              );
+                            }
+                            const raw = row[col.key];
+                            const display =
+                              col.key === "created_at" && raw
+                                ? new Date(raw).toLocaleString()
+                                : String(raw ?? "").trim();
+                            return (
+                              <td key={col.key}>
+                                {display ? (
+                                  display
+                                ) : (
+                                  <span className="leads-muted-dash">—</span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {totalPages > 1 ? (
+                <div className="leads-pagination-bar">
+                  <ul className="pagination mb-0">
+                    <li className={page <= 1 ? "disabled" : ""}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-default"
+                        disabled={page <= 1}
+                        onClick={() => setPage(1)}
+                      >
+                        &laquo; First
+                      </button>
+                    </li>
+                    <li className={page <= 1 ? "disabled" : ""}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-default"
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      >
+                        Prev
+                      </button>
+                    </li>
+                    <li className="active">
+                      <span className="btn btn-sm btn-primary">
+                        Page {page} of {totalPages}
+                      </span>
+                    </li>
+                    <li className={page >= totalPages ? "disabled" : ""}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-default"
+                        disabled={page >= totalPages}
+                        onClick={() =>
+                          setPage((p) => Math.min(totalPages, p + 1))
+                        }
+                      >
+                        Next
+                      </button>
+                    </li>
+                    <li className={page >= totalPages ? "disabled" : ""}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-default"
+                        disabled={page >= totalPages}
+                        onClick={() => setPage(totalPages)}
+                      >
+                        Last &raquo;
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

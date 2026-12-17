@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AdminShell } from "./AdminShell";
+import { AdminToast, ToastState } from "./AdminToast";
 
 interface SettingItem {
   settings_id: number;
@@ -73,7 +75,7 @@ export function AdminSettingsClient({
   const [values, setValues] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<TabKey>("general");
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
   const [exampleKey, setExampleKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -290,18 +292,6 @@ export function AdminSettingsClient({
               <hr />
             </div>
 
-            {toast ? (
-              <div className="col-lg-12">
-                <div
-                  className={`alert ${
-                    toast.type === "success" ? "alert-success" : "alert-danger"
-                  }`}
-                >
-                  {toast.msg}
-                </div>
-              </div>
-            ) : null}
-
             <div className="col-lg-12 col-md-12 col-sm-12 col-xs-12">
               <ul className="nav nav-pills nav-justified mb-3" role="tablist">
                 <li className="nav-item">
@@ -356,82 +346,88 @@ export function AdminSettingsClient({
         </div>
       </section>
 
-      {exampleKey && TRACKING_EXAMPLES[exampleKey] ? (
-        <div
-          className="admin-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setExampleKey(null)}
-        >
-          <div
-            className="admin-modal-dialog"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {TRACKING_EXAMPLES[exampleKey].title}
-                </h5>
-                <button
-                  type="button"
-                  className="modal-close-btn"
-                  aria-label="Close modal"
-                  onClick={() => setExampleKey(null)}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
+      {exampleKey &&
+      TRACKING_EXAMPLES[exampleKey] &&
+      typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="admin-modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setExampleKey(null)}
+            >
+              <div
+                className="admin-modal-dialog"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title">
+                      {TRACKING_EXAMPLES[exampleKey].title}
+                    </h5>
+                    <button
+                      type="button"
+                      className="modal-close-btn"
+                      aria-label="Close modal"
+                      onClick={() => setExampleKey(null)}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="modal-body">
+                    <textarea
+                      className="form-control"
+                      readOnly
+                      rows={12}
+                      value={TRACKING_EXAMPLES[exampleKey].code}
+                    />
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setExampleKey(null)}
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => {
+                        navigator.clipboard.writeText(
+                          TRACKING_EXAMPLES[exampleKey].code
+                        );
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                        setToast({
+                          type: "success",
+                          msg: "Copied example to clipboard",
+                        });
+                      }}
+                    >
+                      {copied ? "Copied!" : "Copy to Clipboard"}
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div className="modal-body">
-                <textarea
-                  className="form-control"
-                  readOnly
-                  rows={12}
-                  value={TRACKING_EXAMPLES[exampleKey].code}
-                />
-              </div>
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setExampleKey(null)}
-                >
-                  Close
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    navigator.clipboard.writeText(
-                      TRACKING_EXAMPLES[exampleKey].code
-                    );
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                    setToast({
-                      type: "success",
-                      msg: "Copied example to clipboard",
-                    });
-                  }}
-                >
-                  {copied ? "Copied!" : "Copy to Clipboard"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.getElementById("admin-root") || document.body
+          )
+        : null}
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </AdminShell>
   );
 }
