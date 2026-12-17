@@ -1984,3 +1984,460 @@
     gap: 28px;
   }
 }
+
+/* Right-Side Creative Drawer (sidebar-lg) */
+@keyframes adminDrawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+#admin-root .admin-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999 !important;
+  background-color: rgba(17, 17, 17, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+#admin-root .admin-drawer-panel.sidebar-lg {
+  width: 100%;
+  max-width: 680px;
+  height: 100vh;
+  background-color: var(--admin-white);
+  border-left: 4px solid var(--admin-accent);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  animation: adminDrawerSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#admin-root .admin-drawer-header {
+  background-color: var(--admin-black);
+  color: var(--admin-white);
+  padding: 20px 24px;
+  border-bottom: 3px solid var(--admin-accent);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+#admin-root .admin-drawer-title {
+  color: var(--admin-white) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  margin: 0 0 4px !important;
+}
+
+#admin-root .admin-drawer-subtitle {
+  color: #b8b8b8 !important;
+  font-size: 12.5px;
+  margin: 0;
+}
+
+#admin-root .admin-drawer-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+#admin-root .admin-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-accent) #f0ede8;
+}
+
+#admin-root .admin-drawer-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#admin-root .admin-drawer-span-2 {
+  grid-column: span 2;
+}
+
+#admin-root .admin-drawer-span-2 .banner-dropzone {
+  height: 140px;
+}
+
+#admin-root .admin-drawer-footer {
+  padding: 16px 24px;
+  background-color: #faf9f7;
+  border-top: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 640px) {
+  #admin-root .admin-drawer-upload-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #admin-root .admin-drawer-span-2 {
+    grid-column: span 1;
+  }
+
+  #admin-root .admin-drawer-header,
+  #admin-root .admin-drawer-body,
+  #admin-root .admin-drawer-footer {
+    padding: 16px;
+  }
+}
+
+/* Dropzone View + Replace Overlay & Full Banner Lightbox */
+#admin-root .banner-dropzone-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#admin-root .banner-dropzone:hover .banner-dropzone-overlay {
+  opacity: 1;
+}
+
+#admin-root .banner-dropzone-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#admin-root .banner-dropzone-action.is-view {
+  background-color: var(--admin-accent);
+  border-color: var(--admin-accent);
+}
+
+#admin-root .banner-dropzone-action.is-view:hover {
+  background-color: var(--admin-black);
+  border-color: var(--admin-white);
+}
+
+#admin-root .banner-btn-view {
+  background-color: #f3f1ed !important;
+  border: 1px solid var(--admin-border) !important;
+  color: var(--admin-black) !important;
+}
+
+#admin-root .banner-btn-view:hover {
+  background-color: var(--admin-accent) !important;
+  border-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+}
+
+#admin-root .admin-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000 !important;
+  background-color: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+#admin-root .admin-lightbox-card {
+  width: 100%;
+  max-width: 1120px;
+  max-height: 92vh;
+  background-color: var(--admin-black);
+  border: 1px solid #2b2b2b;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+#admin-root .admin-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 2px solid var(--admin-accent);
+}
+
+#admin-root .admin-lightbox-title {
+  color: var(--admin-white) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+#admin-root .admin-lightbox-sub {
+  color: #b8b8b8;
+  font-size: 12px;
+}
+
+#admin-root .admin-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#admin-root .admin-lightbox-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: #1d1d1d;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+#admin-root .admin-lightbox-tab {
+  background: transparent !important;
+  border: none !important;
+  color: #b8b8b8 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+}
+
+#admin-root .admin-lightbox-tab.is-active {
+  background-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+}
+
+#admin-root .admin-lightbox-stage {
+  padding: 20px;
+  background-color: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  flex: 1;
+}
+
+#admin-root .admin-lightbox-stage img {
+  max-width: 100%;
+  max-height: 74vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Creative Banner Toggle Switch, Icon-Only Tooltip Actions & Delete Confirm Modal */
+#admin-root .banner-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 2px !important;
+  cursor: pointer;
+}
+
+#admin-root .banner-switch-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: #dcd8d0;
+  transition: background-color 0.22s ease;
+  flex-shrink: 0;
+}
+
+#admin-root .banner-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--admin-white);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#admin-root .banner-switch-wrap.is-active .banner-switch-track {
+  background-color: var(--admin-black);
+  box-shadow: inset 0 0 0 1px var(--admin-accent);
+}
+
+#admin-root .banner-switch-wrap.is-active .banner-switch-thumb {
+  transform: translateX(20px);
+  background-color: var(--admin-accent);
+}
+
+#admin-root .banner-switch-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-muted);
+}
+
+#admin-root .banner-switch-wrap.is-active .banner-switch-text {
+  color: var(--admin-black);
+}
+
+#admin-root .banner-icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#admin-root .banner-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#admin-root .banner-icon-btn.is-view {
+  background-color: #f3f1ed !important;
+  border: 1px solid var(--admin-border) !important;
+  color: var(--admin-black) !important;
+}
+
+#admin-root .banner-icon-btn.is-view:hover {
+  background-color: var(--admin-accent) !important;
+  border-color: var(--admin-accent) !important;
+  color: var(--admin-white) !important;
+}
+
+#admin-root .banner-icon-btn.is-edit {
+  background-color: var(--admin-black) !important;
+  border: 1px solid var(--admin-black) !important;
+  color: var(--admin-white) !important;
+}
+
+#admin-root .banner-icon-btn.is-edit:hover {
+  background-color: var(--admin-accent) !important;
+  border-color: var(--admin-accent) !important;
+}
+
+#admin-root .banner-icon-btn.is-delete {
+  background-color: var(--admin-white) !important;
+  border: 1px solid #e5e2dc !important;
+  color: var(--admin-black) !important;
+}
+
+#admin-root .banner-icon-btn.is-delete:hover {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: var(--admin-white) !important;
+}
+
+#admin-root .banner-icon-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background-color: var(--admin-black);
+  color: var(--admin-white);
+  border: 1px solid var(--admin-accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 20;
+}
+
+#admin-root .banner-icon-btn:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Delete Confirmation Modal */
+#admin-root .admin-confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--admin-white);
+  border: 1px solid var(--admin-border);
+  border-top: 4px solid #dc2626;
+  border-radius: 14px;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.35);
+}
+
+#admin-root .admin-confirm-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#admin-root .admin-confirm-title {
+  color: var(--admin-black) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  margin: 0 0 8px !important;
+}
+
+#admin-root .admin-confirm-desc {
+  color: var(--admin-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0 0 22px;
+}
+
+#admin-root .admin-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+#admin-root .admin-confirm-delete-btn {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: var(--admin-white) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  padding: 9px 20px !important;
+  font-size: 13px !important;
+}
+
+#admin-root .admin-confirm-delete-btn:hover {
+  background-color: #b91c1c !important;
+  border-color: #b91c1c !important;
+}

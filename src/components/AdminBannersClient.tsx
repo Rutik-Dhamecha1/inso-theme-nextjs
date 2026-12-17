@@ -37,11 +37,13 @@ function ImageDropBox({
   hint,
   previewUrl,
   onSelectFile,
+  onView,
 }: {
   label: string;
   hint?: string;
   previewUrl?: string;
   onSelectFile: (file: File) => void;
+  onView?: (url: string, label: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -82,7 +84,25 @@ function ImageDropBox({
         {previewUrl ? (
           <div className="banner-dropzone-preview">
             <img src={previewUrl} alt={label} />
-            <span className="banner-dropzone-replace">Click or drop to replace</span>
+            <div className="banner-dropzone-overlay">
+              {onView ? (
+                <button
+                  type="button"
+                  className="banner-dropzone-action is-view"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onView(previewUrl, label);
+                  }}
+                >
+                  <i className="fas fa-expand"></i>
+                  <span>View</span>
+                </button>
+              ) : null}
+              <span className="banner-dropzone-action">
+                <i className="fas fa-sync-alt"></i>
+                <span>Replace</span>
+              </span>
+            </div>
           </div>
         ) : (
           <div className="banner-dropzone-empty">
@@ -106,7 +126,8 @@ export function AdminBannersClient({
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<ToastState | null>(null);
 
-  // Add form state
+  // Add drawer state
+  const [addDrawerOpen, setAddDrawerOpen] = useState(false);
   const [name, setName] = useState("");
   const [sortOrder, setSortOrder] = useState(1);
   const [files, setFiles] = useState<Partial<Record<VariantKey, File>>>({});
@@ -130,6 +151,18 @@ export function AdminBannersClient({
   // Drag reorder state
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
+  // Full banner view lightbox state
+  const [viewBanner, setViewBanner] = useState<{
+    title: string;
+    activeUrl: string;
+    activeLabel: string;
+    variants?: { key: string; label: string; url: string }[];
+  } | null>(null);
+
+  // Delete confirmation modal state
+  const [deleteTarget, setDeleteTarget] = useState<BannerRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const loadBanners = useCallback(async () => {
     setLoading(true);
     try {
@@ -149,11 +182,20 @@ export function AdminBannersClient({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setEditing(null);
+      if (e.key === "Escape") {
+        if (deleteTarget) {
+          setDeleteTarget(null);
+        } else if (viewBanner) {
+          setViewBanner(null);
+        } else {
+          setEditing(null);
+          setAddDrawerOpen(false);
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [viewBanner, deleteTarget]);
 
   const handleSelectAddFile = (key: VariantKey, file: File) => {
     setFiles((prev) => ({ ...prev, [key]: file }));
@@ -202,6 +244,7 @@ export function AdminBannersClient({
         setName("");
         setFiles({});
         setPreviews({});
+        setAddDrawerOpen(false);
         await loadBanners();
       }
     } catch {
@@ -209,6 +252,32 @@ export function AdminBannersClient({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const openFullRowView = (row: BannerRow, initialKey = "xl") => {
+    const variants = [
+      { key: "xl", label: "XL (1920×880)", url: row.xl_image },
+      { key: "lg", label: "LG (1350px)", url: row.lg_image || row.xl_image },
+      { key: "md", label: "MD (1000px)", url: row.md_image || row.xl_image },
+      { key: "sm", label: "SM (600px)", url: row.sm_image || row.xl_image },
+      { key: "xs", label: "XS (420px)", url: row.xs_image || row.xl_image },
+    ];
+    const selected =
+      variants.find((v) => v.key === initialKey) || variants[0];
+    setViewBanner({
+      title: row.name,
+      activeUrl: selected.url,
+      activeLabel: selected.label,
+      variants,
+    });
+  };
+
+  const openSingleImageView = (url: string, label: string) => {
+    setViewBanner({
+      title: label,
+      activeUrl: url,
+      activeLabel: label,
+    });
   };
 
   const openEditModal = (row: BannerRow) => {
@@ -274,11 +343,24 @@ export function AdminBannersClient({
     await loadBanners();
   };
 
-  const handleDelete = async (row: BannerRow) => {
-    if (!confirm(`Delete "${row.name}"?`)) return;
-    await fetch(`/api/admin/banners/${row._id}`, { method: "DELETE" });
-    setToast({ type: "success", msg: "Banner deleted." });
-    await loadBanners();
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await fetch(`/api/admin/banners/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      setToast({
+        type: "success",
+        msg: `"${deleteTarget.name}" deleted successfully.`,
+      });
+      setDeleteTarget(null);
+      await loadBanners();
+    } catch {
+      setToast({ type: "error", msg: "Failed to delete banner." });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleDropRow = async (dropIdx: number) => {
@@ -309,90 +391,33 @@ export function AdminBannersClient({
         <div className="content-wrap">
           <div className="row clearfix">
             <div className="col-lg-12 col-md-12">
-              <h1 className="title text-capitalize">Banner Management</h1>
-              <hr />
-            </div>
-
-            {/* Add New Banner Slide Card */}
-            <div className="col-lg-12">
-              <div className="card">
-                <h4 className="mb-3" style={{ fontWeight: 700, fontSize: "16px" }}>
-                  <i className="fas fa-plus-circle mr-2" style={{ color: "#856d47" }}></i>
-                  Add New Banner Slide
-                </h4>
-                <hr className="mt-2 mb-4" />
-                <form onSubmit={handleAddSlide}>
-                  <div className="banner-variants-grid mb-3">
-                    {VARIANTS.map((v) => (
-                      <div key={v.key}>
-                        <ImageDropBox
-                          label={v.label}
-                          hint={v.hint}
-                          previewUrl={previews[v.key]}
-                          onSelectFile={(file) =>
-                            handleSelectAddFile(v.key, file)
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="row mt-2">
-                    <div className="form-group col-lg-4 col-md-6 col-12">
-                      <label htmlFor="banner-name">
-                        Banner Name <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        id="banner-name"
-                        type="text"
-                        className="form-control"
-                        placeholder="e.g. Banner 1 - Sea View"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="form-group col-lg-3 col-md-6 col-12">
-                      <label htmlFor="banner-sort">Sort Order</label>
-                      <input
-                        id="banner-sort"
-                        type="number"
-                        className="form-control"
-                        min={1}
-                        value={sortOrder}
-                        onChange={(e) => setSortOrder(Number(e.target.value))}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-2">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="btn btn-primary"
-                    >
-                      <i className="fas fa-upload mr-2"></i>
-                      {submitting ? "UPLOADING..." : "UPLOAD & ADD SLIDE"}
-                    </button>
-                  </div>
-                </form>
+              <div className="leads-toolbar card">
+                <div className="leads-toolbar-left">
+                  <h1 className="title mb-0">Banner Management</h1>
+                  <span className="leads-count-pill">
+                    {banners.length} Slides
+                  </span>
+                </div>
+                <div className="leads-toolbar-right">
+                  {banners.length === 0 && !loading ? (
+                    <small className="text-muted mr-2">
+                      Default 2 theme banners active on homepage
+                    </small>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setAddDrawerOpen(true)}
+                  >
+                    <i className="fas fa-plus mr-2"></i>
+                    Add New Banner
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Current Slides Table */}
             <div className="col-lg-12">
-              <div className="d-flex align-items-center justify-content-between mb-3">
-                <h4 className="mb-0" style={{ fontWeight: 700, fontSize: "16px" }}>
-                  <i className="fas fa-images mr-2" style={{ color: "#856d47" }}></i>
-                  Current Slides ({banners.length})
-                </h4>
-                {banners.length === 0 && !loading ? (
-                  <small className="text-muted">
-                    No custom slides — default 2 theme banners are active on homepage.
-                  </small>
-                ) : null}
-              </div>
-
               <div className="portlet light bordered">
                 <div className="portlet-body" style={{ overflowX: "auto" }}>
                   <table className="table table-striped table-bordered table-hover">
@@ -443,6 +468,9 @@ export function AdminBannersClient({
                                   src={row.xl_image}
                                   alt={row.name}
                                   className="banner-table-thumb"
+                                  title="Click to view full XL banner"
+                                  style={{ cursor: "pointer" }}
+                                  onClick={() => openFullRowView(row, "xl")}
                                 />
                               </td>
                               <td>
@@ -450,62 +478,62 @@ export function AdminBannersClient({
                                   src={row.xs_image || row.xl_image}
                                   alt={`${row.name} XS`}
                                   className="banner-table-thumb-sm"
+                                  title="Click to view full XS banner"
+                                  style={{ cursor: "pointer" }}
+                                  onClick={() => openFullRowView(row, "xs")}
                                 />
                               </td>
                               <td>
                                 <button
                                   type="button"
+                                  role="switch"
+                                  aria-checked={isActive}
                                   onClick={() => handleToggleStatus(row)}
-                                  className={`banner-status-toggle ${
-                                    isActive ? "is-active" : "is-disabled"
+                                  className={`banner-switch-wrap ${
+                                    isActive ? "is-active" : "is-inactive"
                                   }`}
                                   title={
                                     isActive
-                                      ? "Click to Disable"
-                                      : "Click to Enable"
+                                      ? "Click to set Inactive"
+                                      : "Click to set Active"
                                   }
                                 >
-                                  <span className="banner-status-dot"></span>
-                                  <span>
-                                    {isActive ? "Active" : "Disabled"}
+                                  <span className="banner-switch-track">
+                                    <span className="banner-switch-thumb"></span>
+                                  </span>
+                                  <span className="banner-switch-text">
+                                    {isActive ? "Active" : "Inactive"}
                                   </span>
                                 </button>
                               </td>
                               <td>
-                                <div className="banner-actions-wrap">
+                                <div className="banner-icon-actions">
                                   <button
                                     type="button"
-                                    className="btn banner-btn-edit btn-sm"
+                                    className="banner-icon-btn is-view"
+                                    data-tooltip="View"
+                                    aria-label="View Banner"
+                                    onClick={() => openFullRowView(row, "xl")}
+                                  >
+                                    <i className="fas fa-expand"></i>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="banner-icon-btn is-edit"
+                                    data-tooltip="Edit"
+                                    aria-label="Edit Banner"
                                     onClick={() => openEditModal(row)}
                                   >
                                     <i className="fas fa-edit"></i>
-                                    <span>Edit</span>
                                   </button>
                                   <button
                                     type="button"
-                                    className={`btn btn-sm ${
-                                      isActive
-                                        ? "banner-btn-disable"
-                                        : "banner-btn-enable"
-                                    }`}
-                                    onClick={() => handleToggleStatus(row)}
-                                  >
-                                    <i
-                                      className={`fas ${
-                                        isActive ? "fa-eye-slash" : "fa-eye"
-                                      }`}
-                                    ></i>
-                                    <span>
-                                      {isActive ? "Disable" : "Enable"}
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn banner-btn-delete btn-sm"
-                                    onClick={() => handleDelete(row)}
+                                    className="banner-icon-btn is-delete"
+                                    data-tooltip="Delete"
+                                    aria-label="Delete Banner"
+                                    onClick={() => setDeleteTarget(row)}
                                   >
                                     <i className="fas fa-trash"></i>
-                                    <span>Delete</span>
                                   </button>
                                 </div>
                               </td>
@@ -522,33 +550,313 @@ export function AdminBannersClient({
         </div>
       </section>
 
-      {/* Edit Banner Slide Modal */}
+      {/* Right-Side Drawer (sidebar-lg) for Add New Banner Slide */}
+      {addDrawerOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="admin-drawer-backdrop"
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setAddDrawerOpen(false)}
+            >
+              <aside
+                className="admin-drawer-panel sidebar-lg"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="admin-drawer-header">
+                  <div>
+                    <h5 className="admin-drawer-title">
+                      <i
+                        className="fas fa-plus-circle mr-2"
+                        style={{ color: "#856d47" }}
+                      ></i>
+                      Add New Banner Slide
+                    </h5>
+                    <p className="admin-drawer-subtitle">
+                      Upload responsive banner images &amp; set display order.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    aria-label="Close drawer"
+                    onClick={() => setAddDrawerOpen(false)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={handleAddSlide}
+                  className="admin-drawer-form"
+                >
+                  <div className="admin-drawer-body">
+                    <div className="row">
+                      <div className="form-group col-md-8 col-12">
+                        <label htmlFor="banner-name">
+                          Banner Name <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          id="banner-name"
+                          type="text"
+                          className="form-control"
+                          placeholder="e.g. Banner 1 - Sea View"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-group col-md-4 col-12">
+                        <label htmlFor="banner-sort">Sort Order</label>
+                        <input
+                          id="banner-sort"
+                          type="number"
+                          className="form-control"
+                          min={1}
+                          value={sortOrder}
+                          onChange={(e) => setSortOrder(Number(e.target.value))}
+                        />
+                      </div>
+                    </div>
+
+                    <hr className="mt-2 mb-3" />
+
+                    <div className="admin-drawer-upload-grid">
+                      {VARIANTS.map((v) => (
+                        <div
+                          key={v.key}
+                          className={
+                            v.key === "xl" ? "admin-drawer-span-2" : ""
+                          }
+                        >
+                          <ImageDropBox
+                            label={v.label}
+                            hint={v.hint}
+                            previewUrl={previews[v.key]}
+                            onSelectFile={(file) =>
+                              handleSelectAddFile(v.key, file)
+                            }
+                            onView={openSingleImageView}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="admin-drawer-footer">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setAddDrawerOpen(false)}
+                    >
+                      CANCEL
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="btn btn-primary"
+                    >
+                      <i className="fas fa-upload mr-2"></i>
+                      {submitting ? "UPLOADING..." : "UPLOAD & ADD SLIDE"}
+                    </button>
+                  </div>
+                </form>
+              </aside>
+            </div>,
+            document.getElementById("admin-root") || document.body
+          )
+        : null}
+
+      {/* Right-Side Drawer (sidebar-lg) for Edit Banner Slide */}
       {editing && typeof document !== "undefined"
         ? createPortal(
             <div
-              className="admin-modal-backdrop"
+              className="admin-drawer-backdrop"
               role="dialog"
               aria-modal="true"
               onClick={() => setEditing(null)}
             >
-              <div
-                className="admin-modal-dialog"
+              <aside
+                className="admin-drawer-panel sidebar-lg"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="modal-content">
-                  <div className="modal-header">
-                    <h5 className="modal-title">
+                <div className="admin-drawer-header">
+                  <div>
+                    <h5 className="admin-drawer-title">
                       <i
                         className="fas fa-edit mr-2"
                         style={{ color: "#856d47" }}
                       ></i>
                       Edit Banner Slide
                     </h5>
+                    <p className="admin-drawer-subtitle">
+                      Update banner images, slide name, or display order.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    aria-label="Close drawer"
+                    onClick={() => setEditing(null)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <form onSubmit={handleSaveEdit} className="admin-drawer-form">
+                  <div className="admin-drawer-body">
+                    <div className="row">
+                      <div className="form-group col-md-8 col-12">
+                        <label htmlFor="edit-slide-name">
+                          Slide Name <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          id="edit-slide-name"
+                          type="text"
+                          className="form-control"
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-group col-md-4 col-12">
+                        <label htmlFor="edit-sort-order">Sort Order</label>
+                        <input
+                          id="edit-sort-order"
+                          type="number"
+                          className="form-control"
+                          min={1}
+                          value={editSortOrder}
+                          onChange={(e) =>
+                            setEditSortOrder(Number(e.target.value))
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <hr className="mt-2 mb-3" />
+
+                    <div className="admin-drawer-upload-grid">
+                      {VARIANTS.map((v) => (
+                        <div
+                          key={v.key}
+                          className={
+                            v.key === "xl" ? "admin-drawer-span-2" : ""
+                          }
+                        >
+                          <ImageDropBox
+                            label={v.label}
+                            hint={v.hint}
+                            previewUrl={editPreviews[v.key]}
+                            onSelectFile={(file) =>
+                              handleSelectEditFile(v.key, file)
+                            }
+                            onView={openSingleImageView}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="admin-drawer-footer">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setEditing(null)}
+                    >
+                      CLOSE
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingEdit}
+                      className="btn btn-primary"
+                    >
+                      <i className="fas fa-save mr-2"></i>
+                      {savingEdit ? "SAVING..." : "SAVE CHANGES"}
+                    </button>
+                  </div>
+                </form>
+              </aside>
+            </div>,
+            document.getElementById("admin-root") || document.body
+          )
+        : null}
+      {/* Full Banner View Lightbox Modal */}
+      {viewBanner && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="admin-lightbox-backdrop"
+              role="dialog"
+              aria-modal="true"
+              onClick={() => setViewBanner(null)}
+            >
+              <div
+                className="admin-lightbox-card"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="admin-lightbox-header">
+                  <div>
+                    <h5 className="admin-lightbox-title">{viewBanner.title}</h5>
+                    <small className="admin-lightbox-sub">
+                      {viewBanner.activeLabel}
+                    </small>
+                  </div>
+                  <div className="admin-lightbox-controls">
+                    {viewBanner.variants ? (
+                      <div className="admin-lightbox-tabs">
+                        {viewBanner.variants.map((v) => (
+                          <button
+                            key={v.key}
+                            type="button"
+                            className={`admin-lightbox-tab ${
+                              viewBanner.activeLabel === v.label
+                                ? "is-active"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              setViewBanner({
+                                ...viewBanner,
+                                activeUrl: v.url,
+                                activeLabel: v.label,
+                              })
+                            }
+                          >
+                            {v.key.toUpperCase()}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
                     <button
                       type="button"
                       className="modal-close-btn"
-                      aria-label="Close modal"
-                      onClick={() => setEditing(null)}
+                      aria-label="Close preview"
+                      onClick={() => setViewBanner(null)}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -566,73 +874,69 @@ export function AdminBannersClient({
                       </svg>
                     </button>
                   </div>
-                  <form onSubmit={handleSaveEdit}>
-                    <div className="modal-body">
-                      <div className="banner-variants-grid mb-3">
-                        {VARIANTS.map((v) => (
-                          <div key={v.key}>
-                            <ImageDropBox
-                              label={v.label}
-                              previewUrl={editPreviews[v.key]}
-                              onSelectFile={(file) =>
-                                handleSelectEditFile(v.key, file)
-                              }
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      <div className="row mt-2">
-                        <div className="form-group col-lg-8 col-md-8 col-12">
-                          <label htmlFor="edit-slide-name">
-                            Slide Name <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            id="edit-slide-name"
-                            type="text"
-                            className="form-control"
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            required
-                          />
-                        </div>
-                        <div className="form-group col-lg-4 col-md-4 col-12">
-                          <label htmlFor="edit-sort-order">Sort Order</label>
-                          <input
-                            id="edit-sort-order"
-                            type="number"
-                            className="form-control"
-                            min={1}
-                            value={editSortOrder}
-                            onChange={(e) =>
-                              setEditSortOrder(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="modal-footer">
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() => setEditing(null)}
-                      >
-                        CLOSE
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={savingEdit}
-                        className="btn btn-primary"
-                      >
-                        {savingEdit ? "SAVING..." : "SAVE CHANGES"}
-                      </button>
-                    </div>
-                  </form>
+                </div>
+                <div className="admin-lightbox-stage">
+                  <img src={viewBanner.activeUrl} alt={viewBanner.title} />
                 </div>
               </div>
             </div>,
             document.getElementById("admin-root") || document.body
           )
         : null}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="admin-modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              onClick={() => !deleting && setDeleteTarget(null)}
+            >
+              <div
+                className="admin-confirm-dialog"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="admin-confirm-icon">
+                  <i className="fas fa-trash-alt"></i>
+                </div>
+                <h5 className="admin-confirm-title">Delete Banner Slide?</h5>
+                <p className="admin-confirm-desc">
+                  Are you sure you want to delete{" "}
+                  <strong>&ldquo;{deleteTarget.name}&rdquo;</strong>? This action
+                  cannot be undone.
+                </p>
+                <div className="admin-confirm-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={deleting}
+                    onClick={() => setDeleteTarget(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn admin-confirm-delete-btn"
+                    disabled={deleting}
+                    onClick={confirmDelete}
+                  >
+                    {deleting ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin mr-1"></i>{" "}
+                        Deleting...
+                      </>
+                    ) : (
+                      "Yes, Delete"
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.getElementById("admin-root") || document.body
+          )
+        : null}
+
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </AdminShell>
   );
