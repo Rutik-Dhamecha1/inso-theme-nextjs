@@ -75,6 +75,8 @@ export async function POST(req: NextRequest) {
       formtype,
       message,
       random_val,
+      tracker_code,
+      gclid,
       ...utmData,
       browser_name: browser.name,
       browser_version: browser.version,

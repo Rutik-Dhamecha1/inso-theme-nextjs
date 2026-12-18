@@ -16,11 +16,8 @@ interface LeadRow {
   utm_campaign?: string;
   utm_content?: string;
   utm_term?: string;
-  utm_isource?: string;
-  utm_imedium?: string;
-  utm_icampaign?: string;
-  utm_icontent?: string;
-  utm_iterm?: string;
+  tracker_code?: string;
+  gclid?: string;
   utm_initial_referrer?: string;
   utm_last_referrer?: string;
   utm_landing_page?: string;
@@ -45,11 +42,8 @@ const COLUMNS: { key: keyof LeadRow; label: string }[] = [
   { key: "utm_campaign", label: "UTM Campaign" },
   { key: "utm_content", label: "UTM Content" },
   { key: "utm_term", label: "UTM Term" },
-  { key: "utm_isource", label: "UTM Isource" },
-  { key: "utm_imedium", label: "UTM Imedium" },
-  { key: "utm_icampaign", label: "UTM Icampaign" },
-  { key: "utm_icontent", label: "UTM Icontent" },
-  { key: "utm_iterm", label: "UTM Iterm" },
+  { key: "tracker_code", label: "Tracker Code" },
+  { key: "gclid", label: "GCLID" },
   { key: "utm_initial_referrer", label: "Initial Referrer" },
   { key: "utm_last_referrer", label: "Last Referrer" },
   { key: "utm_landing_page", label: "Landing Page" },

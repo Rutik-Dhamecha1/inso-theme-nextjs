@@ -12,7 +12,11 @@ export function buildLeadEmailHtml(
   params: LeadMailParams,
   settings: SiteSettingsMap
 ): string {
-  const siteurl = settings.url || "http://localhost:3000/";
+  // Emails are viewed outside this server, so this must always be the
+  // publicly reachable site URL (not a relative "/" path). Read directly
+  // from NEXT_PUBLIC_SITE_URL so that on live, where the env var is set to
+  // the real domain, embedded images (logo, social icons) resolve correctly.
+  const siteurl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000/";
   const imagesurl = `${siteurl.replace(/\/$/, "")}/images/`;
   const emailimg = `${imagesurl}email/`;
   const sitename = settings.sitename || "insomniacs";

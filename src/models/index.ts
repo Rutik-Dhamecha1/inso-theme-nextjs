@@ -8,6 +8,8 @@ export interface ILead {
   formtype?: string;
   message?: string;
   random_val?: string;
+  tracker_code?: string;
+  gclid?: string;
   utm_source?: string;
   utm_medium?: string;
   utm_campaign?: string;
@@ -37,6 +39,8 @@ const leadFields = {
   formtype: { type: String, default: "" },
   message: { type: String, default: "" },
   random_val: { type: String, default: "" },
+  tracker_code: { type: String, default: "" },
+  gclid: { type: String, default: "" },
   utm_source: { type: String, default: "" },
   utm_medium: { type: String, default: "" },
   utm_campaign: { type: String, default: "" },
