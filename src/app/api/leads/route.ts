@@ -147,7 +147,24 @@ export async function POST(req: NextRequest) {
     // 3. Send Email (leads-sendmail flow)
     const mailResult = await sendLeadEmail({ name, phone, email }, settings);
 
-    // 4. Redirect to Thank You page
+    // 4. Mode check (matches inc-leads.php: $mode != 'test' => redirect to thank you,
+    //    else => stay on page and show the mail template/subject that would be sent).
+    const mode = (settings.mode || "live").toLowerCase();
+
+    if (mode === "test") {
+      return NextResponse.json({
+        success: true,
+        crm: crmResult.ok,
+        emailSent: mailResult.sent,
+        mode: "test",
+        mailPreview: {
+          subject: mailResult.subject,
+          body: mailResult.body,
+        },
+      });
+    }
+
+    // 5. Redirect to Thank You page (live mode)
     const params = new URLSearchParams({
       reg: "success",
       name,

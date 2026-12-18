@@ -260,13 +260,40 @@ export function Header({
         }),
       });
       const data = await res.json();
+
+      // Close the modal / sticky form state (not just the html class) so no
+      // leftover dark overlay remains visible while navigating away.
+      setModalOpen(false);
+      setStickyOpen(false);
       document.documentElement.classList.remove("is-active", "insomenu-active");
+      document.body.classList.remove("insomenu-active");
+
+      // Test mode (settings.mode === "test"): matches PHP inc-leads.php behavior
+      // of NOT redirecting to the thank-you page, and instead displaying the
+      // email subject/body that would have been sent (on its own page here).
+      if (data.mode === "test" && data.mailPreview) {
+        try {
+          sessionStorage.setItem(
+            "mailPreview",
+            JSON.stringify(data.mailPreview)
+          );
+        } catch {
+          // ignore storage errors
+        }
+        router.push("/mail-preview");
+        return;
+      }
+
       if (data.redirectUrl) {
         router.push(data.redirectUrl);
       } else {
         router.push("/thankyou?reg=fail");
       }
     } catch {
+      setModalOpen(false);
+      setStickyOpen(false);
+      document.documentElement.classList.remove("is-active", "insomenu-active");
+      document.body.classList.remove("insomenu-active");
       router.push("/thankyou?reg=fail");
     }
   };
