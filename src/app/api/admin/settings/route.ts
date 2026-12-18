@@ -24,7 +24,11 @@ export async function POST(req: NextRequest) {
   await ensureSeeded();
   const body = (await req.json()) as Record<string, string>;
 
-  const updates = Object.entries(body).map(([key, value]) =>
+  // "url" (Site URL) is sourced from NEXT_PUBLIC_SITE_URL env var, not the DB.
+  // Ignore any attempt to write it so the env value always stays authoritative.
+  const { url: _ignoredUrl, ...persistable } = body;
+
+  const updates = Object.entries(persistable).map(([key, value]) =>
     Setting.updateOne(
       { settings_key: key },
       { $set: { settings_value: String(value ?? "") } }

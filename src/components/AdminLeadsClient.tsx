@@ -61,6 +61,33 @@ const COLUMNS: { key: keyof LeadRow; label: string }[] = [
   { key: "created_at", label: "Created At" },
 ];
 
+const PAGE_SIZE = 15;
+const SEARCH_DEBOUNCE_MS = 400;
+
+function getPageNumbers(current: number, total: number): (number | "...")[] {
+  const pages: (number | "...")[] = [];
+  const delta = 1;
+  const range: number[] = [];
+
+  for (let i = 1; i <= total; i++) {
+    if (
+      i === 1 ||
+      i === total ||
+      (i >= current - delta && i <= current + delta)
+    ) {
+      range.push(i);
+    }
+  }
+
+  let prev = 0;
+  for (const i of range) {
+    if (prev && i - prev > 1) pages.push("...");
+    pages.push(i);
+    prev = i;
+  }
+  return pages;
+}
+
 export function AdminLeadsClient({
   username,
   userrole,
@@ -82,6 +109,7 @@ export function AdminLeadsClient({
       const params = new URLSearchParams({
         search: q,
         page: String(p),
+        limit: String(PAGE_SIZE),
       });
       const res = await fetch(`/api/admin/leads?${params.toString()}`);
       const data = await res.json();
@@ -98,11 +126,16 @@ export function AdminLeadsClient({
     loadLeads(activeSearch, page);
   }, [activeSearch, page, loadLeads]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPage(1);
-    setActiveSearch(searchInput);
-  };
+  // Live search: debounce typing so it searches automatically without a
+  // Search button, instead of firing an API call on every keystroke.
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      setPage(1);
+      setActiveSearch(searchInput);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
 
   const handleClear = () => {
     setSearchInput("");
@@ -122,7 +155,7 @@ export function AdminLeadsClient({
               </div>
 
               <div className="leads-toolbar-right">
-                <form onSubmit={handleSearch} className="leads-search-form">
+                <div className="leads-search-form">
                   <div className="leads-search-input-wrap">
                     <i className="fas fa-search leads-search-icon"></i>
                     <input
@@ -133,20 +166,18 @@ export function AdminLeadsClient({
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                     />
+                    {searchInput ? (
+                      <button
+                        type="button"
+                        onClick={handleClear}
+                        className="leads-search-clear"
+                        aria-label="Clear search"
+                      >
+                        <i className="fas fa-times"></i>
+                      </button>
+                    ) : null}
                   </div>
-                  <button className="btn btn-primary" type="submit">
-                    Search
-                  </button>
-                  {activeSearch ? (
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="btn btn-default"
-                    >
-                      Clear
-                    </button>
-                  ) : null}
-                </form>
+                </div>
 
                 <a
                   href="/api/admin/leads/export"
@@ -193,7 +224,7 @@ export function AdminLeadsClient({
                               return (
                                 <td key={col.key}>
                                   <span className="leads-id-badge">
-                                    {(page - 1) * 100 + rowIndex + 1}
+                                    {(page - 1) * PAGE_SIZE + rowIndex + 1}
                                   </span>
                                 </td>
                               );
@@ -211,17 +242,24 @@ export function AdminLeadsClient({
                                 <td key={col.key}>
                                   <a
                                     href={`mailto:${row.email}`}
-                                    className="leads-link"
+                                    className="leads-contact-link"
                                   >
-                                    {row.email}
+                                    <i className="fas fa-envelope leads-contact-icon"></i>
+                                    <span>{row.email}</span>
                                   </a>
                                 </td>
                               );
                             }
                             if (col.key === "phone" && row.phone) {
                               return (
-                                <td key={col.key} style={{ fontWeight: 600 }}>
-                                  {row.phone}
+                                <td key={col.key}>
+                                  <a
+                                    href={`tel:${row.phone}`}
+                                    className="leads-contact-link"
+                                  >
+                                    <i className="fas fa-phone leads-contact-icon"></i>
+                                    <span>{row.phone}</span>
+                                  </a>
                                 </td>
                               );
                             }
@@ -247,57 +285,79 @@ export function AdminLeadsClient({
                 </table>
               </div>
 
-              {totalPages > 1 ? (
+              {totalRecords > 0 ? (
                 <div className="leads-pagination-bar">
-                  <ul className="pagination mb-0">
-                    <li className={page <= 1 ? "disabled" : ""}>
+                  <div className="leads-pagination-info">
+                    Showing {(page - 1) * PAGE_SIZE + 1} to{" "}
+                    {Math.min(page * PAGE_SIZE, totalRecords)} of{" "}
+                    {totalRecords} Entries
+                  </div>
+
+                  {totalPages > 1 ? (
+                    <div className="leads-pagination-pages">
                       <button
                         type="button"
-                        className="btn btn-sm btn-default"
+                        className="leads-page-btn"
                         disabled={page <= 1}
                         onClick={() => setPage(1)}
+                        aria-label="First page"
                       >
-                        &laquo; First
+                        <i className="fas fa-angle-double-left"></i>
                       </button>
-                    </li>
-                    <li className={page <= 1 ? "disabled" : ""}>
                       <button
                         type="button"
-                        className="btn btn-sm btn-default"
+                        className="leads-page-btn"
                         disabled={page <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        aria-label="Previous page"
                       >
-                        Prev
+                        <i className="fas fa-angle-left"></i>
                       </button>
-                    </li>
-                    <li className="active">
-                      <span className="btn btn-sm btn-primary">
-                        Page {page} of {totalPages}
-                      </span>
-                    </li>
-                    <li className={page >= totalPages ? "disabled" : ""}>
+
+                      {getPageNumbers(page, totalPages).map((p, idx) =>
+                        p === "..." ? (
+                          <span
+                            key={`ellipsis-${idx}`}
+                            className="leads-page-ellipsis"
+                          >
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            key={p}
+                            className={`leads-page-btn ${
+                              p === page ? "is-active" : ""
+                            }`}
+                            onClick={() => setPage(p)}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )}
+
                       <button
                         type="button"
-                        className="btn btn-sm btn-default"
+                        className="leads-page-btn"
                         disabled={page >= totalPages}
                         onClick={() =>
                           setPage((p) => Math.min(totalPages, p + 1))
                         }
+                        aria-label="Next page"
                       >
-                        Next
+                        <i className="fas fa-angle-right"></i>
                       </button>
-                    </li>
-                    <li className={page >= totalPages ? "disabled" : ""}>
                       <button
                         type="button"
-                        className="btn btn-sm btn-default"
+                        className="leads-page-btn"
                         disabled={page >= totalPages}
                         onClick={() => setPage(totalPages)}
+                        aria-label="Last page"
                       >
-                        Last &raquo;
+                        <i className="fas fa-angle-double-right"></i>
                       </button>
-                    </li>
-                  </ul>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>

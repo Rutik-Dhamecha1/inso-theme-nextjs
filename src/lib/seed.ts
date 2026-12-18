@@ -4,11 +4,8 @@ import { Setting, Login } from "@/models";
 const DEFAULT_SETTINGS = [
   { settings_id: 1, settings_key: "sitename", settings_value: "insomniacs", settings_title: "Site Name", settings_help_text: "Acme Astonia", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 2, settings_key: "utmsource", settings_value: "insomniacs", settings_title: "UTM Source", settings_help_text: "acme_astonia", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
-  { settings_id: 3, settings_key: "url", settings_value: "http://localhost:3000/", settings_title: "Site URL", settings_help_text: "https://example.com/", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 4, settings_key: "site", settings_value: "live", settings_title: "Site", settings_help_text: "", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 5, settings_key: "mode", settings_value: "live", settings_title: "Mode", settings_help_text: "live/test", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
-  { settings_id: 6, settings_key: "localpath", settings_value: "/", settings_title: "Local Path", settings_help_text: "/foldername/", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
-  { settings_id: 7, settings_key: "cdn", settings_value: "http://localhost:3000/", settings_title: "CDN Path", settings_help_text: "https://example.com/", settings_group: "Site Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 8, settings_key: "facebookveri", settings_value: "", settings_title: "Facebook Verification", settings_help_text: "a1b2c3d4e5f6g7e8", settings_group: "Tracking Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 9, settings_key: "googleveri", settings_value: "", settings_title: "Google Verification", settings_help_text: "a1b2c3d4e5f6g7e8", settings_group: "Tracking Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 10, settings_key: "indiveri", settings_value: "", settings_title: "Indi Verification", settings_help_text: "a1b2c3d4e5f6g7e8", settings_group: "Tracking Settings", settings_required: 0, settings_input_type: "text", status: 1 },
@@ -68,6 +65,14 @@ export async function ensureSeeded(): Promise<void> {
     if (settingsCount === 0) {
       await Setting.insertMany(DEFAULT_SETTINGS);
     }
+
+    // Remove deprecated/unused settings carried over from the PHP theme
+    // ("cdn"/"localpath" were never read anywhere), and "url" (Site URL),
+    // which is now sourced from the NEXT_PUBLIC_SITE_URL env var instead of
+    // the DB, so it is no longer stored/shown in the admin Settings UI.
+    await Setting.deleteMany({
+      settings_key: { $in: ["cdn", "localpath", "url"] },
+    });
 
     const loginCount = await Login.countDocuments();
     if (loginCount === 0) {

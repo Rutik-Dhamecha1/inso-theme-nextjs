@@ -1277,12 +1277,133 @@
   font-weight: 500;
 }
 
+/* Contact links (email/phone) with icon badge */
+#admin-root .leads-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--admin-black) !important;
+  font-weight: 500;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+#admin-root .leads-contact-link:hover {
+  color: var(--admin-accent) !important;
+}
+
+#admin-root .leads-contact-link:hover .leads-contact-icon {
+  background-color: var(--admin-accent);
+  color: var(--admin-white);
+}
+
+/* The fa-phone glyph in this icon set faces the wrong way by default;
+   flip it horizontally so the handset mouthpiece points up-right like a
+   standard "call" icon. */
+#admin-root .leads-contact-icon.fa-phone {
+  transform: scaleX(-1);
+}
+
+#admin-root .leads-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  background-color: var(--admin-accent-soft);
+  color: var(--admin-accent);
+  font-size: 14px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Search input clear ("x") button */
+#admin-root .leads-search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--admin-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+#admin-root .leads-search-clear:hover {
+  color: var(--admin-accent);
+}
+
+#admin-root .leads-search-input {
+  padding-right: 30px !important;
+}
+
+/* Pagination bar: "Showing X to Y of Z" + numbered page buttons */
 #admin-root .leads-pagination-bar {
   padding: 14px 18px;
   background-color: #faf9f7;
   border-top: 1px solid var(--admin-border);
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#admin-root .leads-pagination-info {
+  font-size: 13px;
+  color: var(--admin-muted);
+  font-weight: 500;
+}
+
+#admin-root .leads-pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+#admin-root .leads-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-white);
+  color: var(--admin-black);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+#admin-root .leads-page-btn:hover:not(:disabled) {
+  border-color: var(--admin-accent);
+  color: var(--admin-accent);
+}
+
+#admin-root .leads-page-btn.is-active {
+  background-color: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-white) !important;
+}
+
+#admin-root .leads-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#admin-root .leads-page-ellipsis {
+  color: var(--admin-muted);
+  padding: 0 2px;
+  font-size: 13px;
 }
 
 @media screen and (max-width: 767px) {
@@ -1298,6 +1419,18 @@
 
   #admin-root .leads-toolbar-right {
     width: 100%;
+  }
+
+  #admin-root .leads-pagination-bar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  #admin-root .leads-pagination-pages {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
 
