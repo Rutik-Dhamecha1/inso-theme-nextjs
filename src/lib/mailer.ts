@@ -1,6 +1,5 @@
 import nodemailer from "nodemailer";
 import { SiteSettingsMap } from "./settings";
-import { generateLogs } from "./logger";
 
 export interface LeadMailParams {
   name: string;
@@ -181,24 +180,20 @@ export interface SendLeadEmailResult {
 
 async function dispatchMail(
   transporter: nodemailer.Transporter | null,
-  mail: { to?: string; bcc?: string[]; from: string; subject: string; html: string },
-  logContext: Record<string, unknown>
+  mail: { to?: string; bcc?: string[]; from: string; subject: string; html: string }
 ): Promise<SendMailResult> {
   const subject = mail.subject;
   const body = mail.html;
 
   if (!transporter) {
-    generateLogs("email", { mode: "smtp_disabled", ...logContext });
     return { sent: true, subject, body };
   }
 
   try {
     await transporter.sendMail(mail);
-    generateLogs("email", { mode: "smtp_sent", ...logContext });
     return { sent: true, subject, body };
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : String(err);
-    generateLogs("email", { mode: "smtp_error", error: errorMsg, ...logContext });
     return { sent: false, subject, body, error: errorMsg };
   }
 }
@@ -252,17 +247,13 @@ export async function sendLeadEmail(
   const from = `"${emailsendername}" <${sendemailid}>`;
 
   // Admin/BCC notification — unchanged from existing behavior.
-  const admin = await dispatchMail(
-    transporter,
-    {
-      from,
-      to: params.email,
-      bcc: bccList.length > 0 ? bccList : undefined,
-      subject: adminSubject,
-      html: adminBody,
-    },
-    { to: params.email, bcc: bccList, subject: adminSubject }
-  );
+  const admin = await dispatchMail(transporter, {
+    from,
+    to: params.email,
+    bcc: bccList.length > 0 ? bccList : undefined,
+    subject: adminSubject,
+    html: adminBody,
+  });
 
   if (!sendUserMail) {
     return { admin };
@@ -270,16 +261,12 @@ export async function sendLeadEmail(
 
   // Separate "thank you" email sent directly to the user's own email
   // address, only when enabled via the admin toggle.
-  const user = await dispatchMail(
-    transporter,
-    {
-      from,
-      to: params.email,
-      subject: userSubject,
-      html: userBody,
-    },
-    { to: params.email, subject: userSubject, kind: "user_thankyou" }
-  );
+  const user = await dispatchMail(transporter, {
+    from,
+    to: params.email,
+    subject: userSubject,
+    html: userBody,
+  });
 
   return { admin, user };
 }
