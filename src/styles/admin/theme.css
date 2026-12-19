@@ -516,7 +516,7 @@
 #admin-root .modal-content {
   background-color: var(--admin-white) !important;
   border-radius: 12px !important;
-  border: 1px solid var(--admin-border) !important;
+  border: 1px solid transparent!important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) !important;
   overflow: hidden;
 }
@@ -2527,7 +2527,7 @@
   max-width: 420px;
   background-color: var(--admin-white);
   border: 1px solid var(--admin-border);
-  border-top: 4px solid #dc2626;
+  border-top: 4px solid var(--admin-accent, #856d47);
   border-radius: 14px;
   padding: 28px 26px 24px;
   text-align: center;
@@ -2539,9 +2539,9 @@
   height: 52px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
+  background-color: var(--admin-accent-soft, rgba(133, 109, 71, 0.12));
+  border: 1px solid rgba(133, 109, 71, 0.28);
+  color: var(--admin-accent, #856d47);
   font-size: 20px;
   display: flex;
   align-items: center;
@@ -2559,7 +2559,20 @@
   color: var(--admin-muted);
   font-size: 13.5px;
   line-height: 1.5;
-  margin: 0 0 22px;
+  margin: 0 0 18px;
+}
+
+#admin-root .admin-confirm-input-wrap {
+  margin: 0 0 20px;
+  text-align: left;
+}
+
+#admin-root .admin-confirm-input-label {
+  display: block;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--admin-black) !important;
+  margin-bottom: 6px !important;
 }
 
 #admin-root .admin-confirm-actions {
@@ -2570,8 +2583,8 @@
 }
 
 #admin-root .admin-confirm-delete-btn {
-  background-color: #dc2626 !important;
-  border-color: #dc2626 !important;
+  background-color: var(--admin-accent, #856d47) !important;
+  border-color: var(--admin-accent, #856d47) !important;
   color: var(--admin-white) !important;
   border-radius: 6px !important;
   font-weight: 600 !important;
@@ -2579,9 +2592,14 @@
   font-size: 13px !important;
 }
 
-#admin-root .admin-confirm-delete-btn:hover {
-  background-color: #b91c1c !important;
-  border-color: #b91c1c !important;
+#admin-root .admin-confirm-delete-btn:hover:not(:disabled) {
+  background-color: var(--admin-accent-hover, #6e5939) !important;
+  border-color: var(--admin-accent-hover, #6e5939) !important;
+}
+
+#admin-root .admin-confirm-delete-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
 }
 
 /* Settings Group Cards */

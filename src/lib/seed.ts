@@ -114,7 +114,7 @@ export async function ensureSeeded(): Promise<void> {
       ]);
     } else {
       await Login.updateOne(
-        { userrole: "admin" },
+        { userrole: "admin", password: "7e59eeee839e946dc6390f291fec8840" },
         {
           $set: {
             username: "insoadmin",
@@ -123,7 +123,7 @@ export async function ensureSeeded(): Promise<void> {
         }
       );
       await Login.updateOne(
-        { userrole: "salesadmin" },
+        { userrole: "salesadmin", password: "60cfceb67f784230ce4c28d6787886b7" },
         {
           $set: {
             username: "insosalesadmin",

@@ -2,11 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AdminShell } from "./AdminShell";
+import { clientMd5 } from "@/lib/client-hash";
 
 export function AdminLoginClient() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -21,7 +20,10 @@ export function AdminLoginClient() {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({
+          username: username.trim(),
+          passwordHash: clientMd5(password),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -29,8 +31,7 @@ export function AdminLoginClient() {
         setLoading(false);
         return;
       }
-      router.push("/admin/dashboard");
-      router.refresh();
+      window.location.assign("/admin/dashboard");
     } catch {
       setError("Login failed. Please try again.");
       setLoading(false);

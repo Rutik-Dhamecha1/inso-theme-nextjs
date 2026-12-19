@@ -161,6 +161,7 @@ export function AdminBannersClient({
 
   // Delete confirmation modal state
   const [deleteTarget, setDeleteTarget] = useState<BannerRow | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const loadBanners = useCallback(async () => {
@@ -344,7 +345,7 @@ export function AdminBannersClient({
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || deleteConfirmText.trim() !== "DELETE") return;
     setDeleting(true);
     try {
       await fetch(`/api/admin/banners/${deleteTarget._id}`, {
@@ -531,7 +532,10 @@ export function AdminBannersClient({
                                     className="banner-icon-btn is-delete"
                                     data-tooltip="Delete"
                                     aria-label="Delete Banner"
-                                    onClick={() => setDeleteTarget(row)}
+                                    onClick={() => {
+                                      setDeleteConfirmText("");
+                                      setDeleteTarget(row);
+                                    }}
                                   >
                                     <i className="fas fa-trash"></i>
                                   </button>
@@ -906,6 +910,23 @@ export function AdminBannersClient({
                   <strong>&ldquo;{deleteTarget.name}&rdquo;</strong>? This action
                   cannot be undone.
                 </p>
+                <div className="admin-confirm-input-wrap">
+                  <label
+                    htmlFor="banner-delete-confirm"
+                    className="admin-confirm-input-label"
+                  >
+                    Type <strong>DELETE</strong> to confirm
+                  </label>
+                  <input
+                    id="banner-delete-confirm"
+                    type="text"
+                    className="form-control"
+                    placeholder="DELETE"
+                    autoComplete="off"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  />
+                </div>
                 <div className="admin-confirm-actions">
                   <button
                     type="button"
@@ -918,7 +939,7 @@ export function AdminBannersClient({
                   <button
                     type="button"
                     className="btn admin-confirm-delete-btn"
-                    disabled={deleting}
+                    disabled={deleting || deleteConfirmText.trim() !== "DELETE"}
                     onClick={confirmDelete}
                   >
                     {deleting ? (

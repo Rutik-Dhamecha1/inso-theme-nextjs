@@ -320,7 +320,11 @@ export function AdminSettingsClient({
                       ) : null}
                     </label>
                     <input
-                      type="text"
+                      type={
+                        item.settings_key === "emailuserpassword"
+                          ? "password"
+                          : "text"
+                      }
                       className="form-control"
                       id={`control-${item.settings_key}`}
                       name={item.settings_key}

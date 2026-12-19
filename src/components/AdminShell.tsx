@@ -118,6 +118,15 @@ export function AdminShell({
                           <i className="icon fas fa-sliders-h"></i>
                           <span>Settings</span>
                         </Link>
+                        <Link
+                          href="/admin/sales-admins"
+                          className={`text-capitalize ${
+                            page === "admin-sales-admins" ? "active" : ""
+                          }`}
+                        >
+                          <i className="icon fas fa-user-shield"></i>
+                          <span>Sales Admins</span>
+                        </Link>
                       </>
                     ) : null}
                   </ul>

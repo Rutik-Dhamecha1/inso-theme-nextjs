@@ -6,16 +6,20 @@ import { md5Hash, signSession, SESSION_COOKIE_NAME } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   try {
     await ensureSeeded();
-    const { username, password } = await req.json();
+    const { username, password, passwordHash } = await req.json();
 
-    if (!username || !password) {
+    const rawHash =
+      typeof passwordHash === "string" ? passwordHash.trim().toLowerCase() : "";
+    const isValidHexHash = /^[a-f0-9]{32}$/.test(rawHash);
+
+    if (!username || (!isValidHexHash && !password)) {
       return NextResponse.json(
         { success: false, error: "Username and password are required" },
         { status: 400 }
       );
     }
 
-    const md5password = md5Hash(String(password));
+    const md5password = isValidHexHash ? rawHash : md5Hash(String(password));
     const user = await Login.findOne({
       username: String(username).trim(),
       password: md5password,
