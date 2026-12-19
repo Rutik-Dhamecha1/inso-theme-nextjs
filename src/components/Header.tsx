@@ -201,6 +201,7 @@ export function Header({
   };
 
   const closeForm = () => {
+    if (modalSubmitting) return;
     setModalOpen(false);
     setModalSubmitting(false);
     setModalValues({ fname: "", lname: "", phone: "", email: "" });
@@ -261,13 +262,6 @@ export function Header({
       });
       const data = await res.json();
 
-      // Close the modal / sticky form state (not just the html class) so no
-      // leftover dark overlay remains visible while navigating away.
-      setModalOpen(false);
-      setStickyOpen(false);
-      document.documentElement.classList.remove("is-active", "insomenu-active");
-      document.body.classList.remove("insomenu-active");
-
       // Test mode (settings.mode === "test"): matches PHP inc-leads.php behavior
       // of NOT redirecting to the thank-you page, and instead displaying the
       // email subject/body that would have been sent (on its own page here).
@@ -284,16 +278,23 @@ export function Header({
         return;
       }
 
-      if (data.redirectUrl) {
-        router.push(data.redirectUrl);
-      } else {
-        router.push("/thankyou?reg=fail");
+      const targetUrl = data.redirectUrl || "/thankyou?reg=fail";
+
+      // Only close the modal/sticky form immediately if the redirect stays on
+      // the home page (e.g. validation/insertion errors). When navigating to
+      // /thankyou or another page, keep the modal open until the new page
+      // renders and unmounts Header so there is no flash of the home screen.
+      if (page === "home" && targetUrl.startsWith("/?")) {
+        setModalOpen(false);
+        setModalSubmitting(false);
+        setStickyOpen(false);
+        setStickySubmitting(false);
+        document.documentElement.classList.remove("is-active", "insomenu-active");
+        document.body.classList.remove("insomenu-active");
       }
+
+      router.push(targetUrl);
     } catch {
-      setModalOpen(false);
-      setStickyOpen(false);
-      document.documentElement.classList.remove("is-active", "insomenu-active");
-      document.body.classList.remove("insomenu-active");
       router.push("/thankyou?reg=fail");
     }
   };
