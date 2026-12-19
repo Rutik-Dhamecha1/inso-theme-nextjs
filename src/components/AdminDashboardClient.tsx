@@ -64,7 +64,10 @@ function BarGraphCard({
       </div>
       <div className="bar-graph">
         {items.length === 0 ? (
-          <p className="text-muted mb-0">No data yet</p>
+          <div className="bar-graph-empty">
+            <i className="fas fa-chart-bar"></i>
+            <span>No data yet</span>
+          </div>
         ) : (
           items.map((item, idx) => {
             const pct = Math.min(100, Math.max(6, (item.views * 100) / maxViews));
