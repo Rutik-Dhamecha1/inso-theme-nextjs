@@ -46,10 +46,14 @@ export function Footer({
     document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const hasSocialLinks =
+    !!instagramurl || !!facebookurl || !!twitterurl || !!linkedinurl || !!youtubeurl;
+
   return (
     <>
       <footer className="section footer" id="footer">
         <div className="container">
+          {hasSocialLinks ? (
           <div className="social-media">
             {instagramurl ? (
               <a
@@ -182,7 +186,8 @@ export function Footer({
               </a>
             ) : null}
           </div>
-          <div className="copyright-bar">
+          ) : null}
+          <div className={`copyright-bar ${hasSocialLinks ? "" : "no-social"}`}>
             <div className="columns is-multiline is-vcentered row-copyright">
               <div className="column is-12-mobile is-12-tablet is-8-desktop is-8-widescreen col-copyright">
                 <div className="copyright-detail dark">
