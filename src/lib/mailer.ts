@@ -8,9 +8,20 @@ export interface LeadMailParams {
   email: string;
 }
 
-export function buildLeadEmailHtml(
+/**
+ * Builds the shared inline-styled HTML email layout (logo header, "Thank
+ * You!" heading, footer with copyright/social icons) used for both the
+ * admin/BCC notification email and the optional end-user "thank you" email.
+ *
+ * `showDetailsBox` controls whether the highlighted Name/Mobile/Email
+ * details table is included — the admin copy keeps it (so the team can see
+ * what the user submitted), while the end-user copy replaces it with a
+ * plain, friendly message instead.
+ */
+function buildEmailHtml(
   params: LeadMailParams,
-  settings: SiteSettingsMap
+  settings: SiteSettingsMap,
+  options: { message: string; showDetailsBox: boolean }
 ): string {
   // Emails are viewed outside this server, so this must always be the
   // publicly reachable site URL (not a relative "/" path). Read directly
@@ -20,9 +31,7 @@ export function buildLeadEmailHtml(
   const imagesurl = `${siteurl.replace(/\/$/, "")}/images/`;
   const emailimg = `${imagesurl}email/`;
   const sitename = settings.sitename || "insomniacs";
-  const mailmessage =
-    settings.mailmessage ||
-    "We have received your information and one of our representative shall get back to you.";
+  const mailmessage = options.message;
   const copyrightname = settings.copyrightname || "insomniacs";
   const facebookurl = settings.facebookurl || "";
   const twitterurl = settings.twitterurl || "";
@@ -77,9 +86,11 @@ export function buildLeadEmailHtml(
     </td></tr>
     <tr><td height='1' bgcolor='#e7e7e7' style='height: 1px; background-color: #e7e7e7; font-size: 0; line-height: 0;'>&nbsp;</td></tr>
     <tr><td style='padding: 42px 48px 0 48px;'>
-      <h1 style="margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #121212;">Thank You!</h1>
+      <h1 style="margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #121212;text-align: center;">Thank You!</h1>
     </td></tr>
-    <tr><td style='padding: 28px 48px 0 48px;'>
+    ${
+      options.showDetailsBox
+        ? `<tr><td style='padding: 28px 48px 0 48px;'>
       <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>
         <tr><td bgcolor='#fafafa' style='padding: 8px 24px; background-color: #fafafa; border: 1px solid #eeeeee; border-radius: 12px;'>
           <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0'>
@@ -98,7 +109,9 @@ export function buildLeadEmailHtml(
           </table>
         </td></tr>
       </table>
-    </td></tr>
+    </td></tr>`
+        : ""
+    }
     <tr><td align='center' style='padding: 26px 48px 40px 48px; text-align: center;'>
       <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 22px; color: #444444;">${mailmessage}</p>
     </td></tr>
@@ -112,15 +125,93 @@ export function buildLeadEmailHtml(
 </table>`;
 }
 
+/**
+ * Admin/BCC copy of the email — includes the highlighted Name/Mobile/Email
+ * details box, exactly as before. Used for the notification that goes out
+ * to the admin BCC list for every form submission.
+ */
+export function buildLeadEmailHtml(
+  params: LeadMailParams,
+  settings: SiteSettingsMap
+): string {
+  const mailmessage =
+    settings.mailmessage ||
+    "We have received your information and one of our representative shall get back to you.";
+  return buildEmailHtml(params, settings, {
+    message: mailmessage,
+    showDetailsBox: true,
+  });
+}
+
+/**
+ * End-user "Thank You" copy — no Name/Mobile/Email details box (the user
+ * already knows their own details), just a friendly configurable thank-you
+ * message. Only sent when the "Send Thank You Email To User" toggle is on.
+ */
+export function buildUserThankYouEmailHtml(
+  params: LeadMailParams,
+  settings: SiteSettingsMap
+): string {
+  const usermailmessage =
+    settings.usermailmessage ||
+    settings.mailmessage ||
+    "Thank you for reaching out to us. We have received your information and one of our representatives shall get back to you shortly.";
+  return buildEmailHtml(params, settings, {
+    message: usermailmessage,
+    showDetailsBox: false,
+  });
+}
+
+export interface SendMailResult {
+  sent: boolean;
+  subject: string;
+  body: string;
+  error?: string;
+}
+
+export interface SendLeadEmailResult {
+  /** Admin/BCC notification email result (always attempted). */
+  admin: SendMailResult;
+  /**
+   * End-user "thank you" email result — only present when the
+   * "sendusermail" setting is enabled.
+   */
+  user?: SendMailResult;
+}
+
+async function dispatchMail(
+  transporter: nodemailer.Transporter | null,
+  mail: { to?: string; bcc?: string[]; from: string; subject: string; html: string },
+  logContext: Record<string, unknown>
+): Promise<SendMailResult> {
+  const subject = mail.subject;
+  const body = mail.html;
+
+  if (!transporter) {
+    generateLogs("email", { mode: "smtp_disabled", ...logContext });
+    return { sent: true, subject, body };
+  }
+
+  try {
+    await transporter.sendMail(mail);
+    generateLogs("email", { mode: "smtp_sent", ...logContext });
+    return { sent: true, subject, body };
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    generateLogs("email", { mode: "smtp_error", error: errorMsg, ...logContext });
+    return { sent: false, subject, body, error: errorMsg };
+  }
+}
+
 export async function sendLeadEmail(
   params: LeadMailParams,
   settings: SiteSettingsMap
-): Promise<{ sent: boolean; subject: string; body: string; error?: string }> {
+): Promise<SendLeadEmailResult> {
   const emailsendername = settings.emailsendername || "insomniacs";
   const emailsubject =
     settings.emailsubject || "Information Received Successfully";
-  const subject = `${emailsendername} | ${emailsubject}`;
-  const body = buildLeadEmailHtml(params, settings);
+  const adminSubject = `${emailsendername} | ${emailsubject}`;
+  const adminBody = buildLeadEmailHtml(params, settings);
 
   const issmtp = settings.issmtp || "0";
   const sendemailid = settings.sendemailid || "noreply@insomniacs.in";
@@ -131,22 +222,20 @@ export async function sendLeadEmail(
     .map((s) => s.trim())
     .filter(Boolean);
 
-  if (issmtp !== "1") {
-    generateLogs("email", {
-      mode: "smtp_disabled",
-      to: params.email,
-      bcc: bccList,
-      subject,
-    });
-    return { sent: true, subject, body };
-  }
+  const sendUserMail = (settings.sendusermail || "0") === "1";
+  const userSubjectText = settings.usermailsubject || "Thank You For Contacting Us";
+  const userSubject = `${emailsendername} | ${userSubjectText}`;
+  const userBody = sendUserMail
+    ? buildUserThankYouEmailHtml(params, settings)
+    : "";
 
-  try {
+  let transporter: nodemailer.Transporter | null = null;
+  if (issmtp === "1") {
     const port = Number(settings.emailport || "587");
     const secure =
       (settings.emailsmtpsecure || "").toUpperCase() === "SSL" || port === 465;
 
-    const transporter = nodemailer.createTransport({
+    transporter = nodemailer.createTransport({
       host: settings.emailhostname || "mail.insomniacs.in",
       port,
       secure,
@@ -158,30 +247,40 @@ export async function sendLeadEmail(
         rejectUnauthorized: false,
       },
     });
+  }
 
-    await transporter.sendMail({
-      from: `"${emailsendername}" <${sendemailid}>`,
+  const from = `"${emailsendername}" <${sendemailid}>`;
+
+  // Admin/BCC notification — unchanged from existing behavior.
+  const admin = await dispatchMail(
+    transporter,
+    {
+      from,
       to: params.email,
       bcc: bccList.length > 0 ? bccList : undefined,
-      subject,
-      html: body,
-    });
+      subject: adminSubject,
+      html: adminBody,
+    },
+    { to: params.email, bcc: bccList, subject: adminSubject }
+  );
 
-    generateLogs("email", {
-      mode: "smtp_sent",
-      to: params.email,
-      bcc: bccList,
-      subject,
-    });
-    return { sent: true, subject, body };
-  } catch (err) {
-    const errorMsg = err instanceof Error ? err.message : String(err);
-    generateLogs("email", {
-      mode: "smtp_error",
-      to: params.email,
-      error: errorMsg,
-    });
-    return { sent: false, subject, body, error: errorMsg };
+  if (!sendUserMail) {
+    return { admin };
   }
+
+  // Separate "thank you" email sent directly to the user's own email
+  // address, only when enabled via the admin toggle.
+  const user = await dispatchMail(
+    transporter,
+    {
+      from,
+      to: params.email,
+      subject: userSubject,
+      html: userBody,
+    },
+    { to: params.email, subject: userSubject, kind: "user_thankyou" }
+  );
+
+  return { admin, user };
 }
 

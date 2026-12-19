@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = [
   { settings_id: 22, settings_key: "sendemailid", settings_value: "noreply@insomniacs.in", settings_title: "Sender EmailId", settings_help_text: "acme@example.com", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 23, settings_key: "emailsendername", settings_value: "insomniacs", settings_title: "Email Sender Name", settings_help_text: "Acme Developers", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 24, settings_key: "smtpdebug", settings_value: "0", settings_title: "SMTP Debug", settings_help_text: "0", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
-  { settings_id: 25, settings_key: "issmtp", settings_value: "0", settings_title: "Is SMTP", settings_help_text: "0", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
+  { settings_id: 25, settings_key: "issmtp", settings_value: "0", settings_title: "Mail Function Working?", settings_help_text: "If enabled, emails will be sent via SMTP. By default it is disabled.", settings_group: "Email Settings", settings_required: 0, settings_input_type: "checkbox", status: 1 },
   { settings_id: 26, settings_key: "emailhostname", settings_value: "mail.insomniacs.in", settings_title: "Email Host Name", settings_help_text: "mail.example.com", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 27, settings_key: "emailusername", settings_value: "noreply@insomniacs.in", settings_title: "Email Username", settings_help_text: "acme@example.com", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 28, settings_key: "emailuserpassword", settings_value: "password", settings_title: "Email Password", settings_help_text: "password", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
@@ -34,6 +34,9 @@ const DEFAULT_SETTINGS = [
   { settings_id: 33, settings_key: "thankyoupagemessage", settings_value: "We have successfully received your information and one of our representative shall get back to you with more information.", settings_title: "Thank You Message", settings_help_text: "We have successfully received your information and one of our representative shall get back to you with more information.", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 34, settings_key: "bcc", settings_value: "pooja.rathod@insomniacs.in", settings_title: "Email Bcc", settings_help_text: "admin@example.com, admin2@example.com", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
   { settings_id: 35, settings_key: "testbcc", settings_value: "pooja.rathod@insomniacs.in", settings_title: "Test Email Bcc", settings_help_text: "admin@example.com, admin2@example.com", settings_group: "Email Settings", settings_required: 1, settings_input_type: "text", status: 1 },
+  { settings_id: 53, settings_key: "sendusermail", settings_value: "0", settings_title: "Send Thank You Email To User", settings_help_text: "If enabled, the user who fills the form will also receive a Thank You email on the email address they entered.", settings_group: "Email Settings", settings_required: 0, settings_input_type: "checkbox", status: 1 },
+  { settings_id: 54, settings_key: "usermailsubject", settings_value: "Thank You For Contacting Us", settings_title: "User Email Subject", settings_help_text: "Thank You For Contacting Us", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
+  { settings_id: 55, settings_key: "usermailmessage", settings_value: "Thank you for reaching out to us. We have received your information and one of our representatives shall get back to you shortly.", settings_title: "User Thank You Mail Message", settings_help_text: "Thank you for reaching out to us. We have received your information and one of our representatives shall get back to you shortly.", settings_group: "Email Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 36, settings_key: "callingnumber", settings_value: "", settings_title: "Calling No", settings_help_text: "+919876543210", settings_group: "Contact Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 37, settings_key: "contactemail", settings_value: "", settings_title: "Contact Email", settings_help_text: "acme@example.com", settings_group: "Contact Settings", settings_required: 0, settings_input_type: "text", status: 1 },
   { settings_id: 38, settings_key: "whatsappnumber", settings_value: "", settings_title: "Whatsapp No", settings_help_text: "+919876543210", settings_group: "Contact Settings", settings_required: 0, settings_input_type: "text", status: 1 },
@@ -64,6 +67,21 @@ export async function ensureSeeded(): Promise<void> {
     const settingsCount = await Setting.countDocuments();
     if (settingsCount === 0) {
       await Setting.insertMany(DEFAULT_SETTINGS);
+    } else {
+      // Backfill any newly introduced settings (e.g. added in a later
+      // release) that don't exist yet in an already-seeded database,
+      // without touching/overwriting existing rows.
+      const existingKeys = new Set(
+        (await Setting.find({}, { settings_key: 1 }).lean()).map(
+          (s) => (s as { settings_key: string }).settings_key
+        )
+      );
+      const missing = DEFAULT_SETTINGS.filter(
+        (s) => !existingKeys.has(s.settings_key)
+      );
+      if (missing.length > 0) {
+        await Setting.insertMany(missing);
+      }
     }
 
     // Remove deprecated/unused settings carried over from the PHP theme
@@ -82,7 +100,7 @@ export async function ensureSeeded(): Promise<void> {
           userrole: "admin",
           username: "insoadmin",
           password:
-            "7e59eeee839e946dc6390f291fec8840",
+            "6e616980fa01560dba40ee54531e54df",
           created_at: new Date(),
         },
         {
@@ -90,10 +108,29 @@ export async function ensureSeeded(): Promise<void> {
           userrole: "salesadmin",
           username: "insosalesadmin",
           password:
-            "60cfceb67f784230ce4c28d6787886b7",
+            "ee25a38f94c9ff54b3557bc078cb4cee",
           created_at: new Date(),
         },
       ]);
+    } else {
+      await Login.updateOne(
+        { userrole: "admin" },
+        {
+          $set: {
+            username: "insoadmin",
+            password: "6e616980fa01560dba40ee54531e54df",
+          },
+        }
+      );
+      await Login.updateOne(
+        { userrole: "salesadmin" },
+        {
+          $set: {
+            username: "insosalesadmin",
+            password: "ee25a38f94c9ff54b3557bc078cb4cee",
+          },
+        }
+      );
     }
   })().catch((err) => {
     seededPromise = null;

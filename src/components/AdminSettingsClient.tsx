@@ -19,6 +19,12 @@ interface SettingItem {
 
 type TabKey = "general" | "email" | "site" | "seo-smo";
 
+// These 3 settings control the optional "Thank You" email sent to the end
+// user. They are rendered in their own section below the rest of the Email
+// Settings fields (behind a divider), instead of flowing inline with the
+// other fields in the grid.
+const USER_MAIL_KEYS = ["sendusermail", "usermailsubject", "usermailmessage"];
+
 const TAB_GROUPS: Record<TabKey, string[]> = {
   general: ["Company Settings", "Contact Settings", "Copyright Settings"],
   email: ["Email Settings"],
@@ -136,6 +142,121 @@ export function AdminSettingsClient({
     }
   };
 
+  const renderToggleField = (
+    item: SettingItem,
+    colClassName: string,
+    titleOverride?: string,
+    helpTextOverride?: string
+  ) => (
+    <div key={item.settings_key} className={colClassName}>
+      <div className="admin-toggle-card">
+        <div className="admin-toggle-field">
+          <div className="admin-toggle-switch">
+            <input
+              type="checkbox"
+              className="admin-toggle-switch-input"
+              id={`control-${item.settings_key}`}
+              name={item.settings_key}
+              checked={values[item.settings_key] === "1"}
+              onChange={(e) =>
+                setValues({
+                  ...values,
+                  [item.settings_key]: e.target.checked ? "1" : "0",
+                })
+              }
+            />
+            <label
+              className="admin-toggle-switch-slider"
+              htmlFor={`control-${item.settings_key}`}
+            ></label>
+          </div>
+          <label
+            className="admin-toggle-field-label"
+            htmlFor={`control-${item.settings_key}`}
+          >
+            {titleOverride ?? item.settings_title}
+            {item.settings_required ? (
+              <>
+                &nbsp;&nbsp;<span className="text-danger">*</span>
+              </>
+            ) : null}
+          </label>
+        </div>
+        {(helpTextOverride ?? item.settings_help_text) ? (
+          <small className="form-text text-muted d-block">
+            {helpTextOverride ?? item.settings_help_text}
+          </small>
+        ) : null}
+      </div>
+    </div>
+  );
+
+  const renderUserMailSection = () => {
+    const userMailItems = USER_MAIL_KEYS.map((key) =>
+      settings.find((s) => s.settings_key === key)
+    ).filter((item): item is SettingItem => Boolean(item));
+
+    if (userMailItems.length === 0) return null;
+
+    const toggleItem = userMailItems.find(
+      (item) => item.settings_input_type === "checkbox"
+    );
+    const textItems = userMailItems.filter(
+      (item) => item.settings_input_type !== "checkbox"
+    );
+
+    return (
+      <div className="admin-settings-card">
+        <div className="admin-settings-card-header">
+          <h4>User Thank You Email</h4>
+        </div>
+        <div className="admin-settings-card-body">
+          <div className="row">
+            {toggleItem
+              ? renderToggleField(
+                  toggleItem,
+                  "form-group col-lg-12 col-md-12 col-sm-12 col-xs-12"
+                )
+              : null}
+
+            {textItems.map((item) => (
+              <div
+                key={item.settings_key}
+                className="form-group col-lg-6 col-md-6 col-sm-6 col-xs-12"
+              >
+                <label htmlFor={`control-${item.settings_key}`}>
+                  {item.settings_title}
+                  {item.settings_required ? (
+                    <>
+                      &nbsp;&nbsp;<span className="text-danger">*</span>
+                    </>
+                  ) : null}
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  id={`control-${item.settings_key}`}
+                  name={item.settings_key}
+                  required={Boolean(item.settings_required)}
+                  value={values[item.settings_key] ?? ""}
+                  onChange={(e) =>
+                    setValues({
+                      ...values,
+                      [item.settings_key]: e.target.value,
+                    })
+                  }
+                />
+                <small className="form-text text-muted">
+                  {item.settings_help_text}
+                </small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const renderTabForm = (tab: TabKey) => {
     const groups = TAB_GROUPS[tab];
     const items = settings.filter((s) => groups.includes(s.settings_group));
@@ -151,19 +272,41 @@ export function AdminSettingsClient({
     }
 
     return (
-      <form className="site-setting row" onSubmit={(e) => handleSaveTab(e, tab)}>
+      <form className="site-setting" onSubmit={(e) => handleSaveTab(e, tab)}>
         {Object.entries(grouped).map(([groupName, groupItems]) => {
           if (groupItems.length === 0) return null;
+          const smtpToggleItem =
+            groupName === "Email Settings"
+              ? groupItems.find((item) => item.settings_key === "issmtp")
+              : undefined;
           return (
-            <React.Fragment key={groupName}>
-              <div className="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12 mt-4">
-                <h4>
-                  <b>{groupName}</b>
-                </h4>
-                <hr />
+            <div key={groupName} className="admin-settings-card">
+              <div className="admin-settings-card-header">
+                <h4>{groupName}</h4>
               </div>
-              {groupItems.map((item) =>
-                item.settings_input_type === "text" ? (
+              <div className="admin-settings-card-body">
+                <div className="row">
+                  {smtpToggleItem
+                    ? renderToggleField(
+                        smtpToggleItem,
+                        "form-group col-lg-12 col-md-12 col-sm-12 col-xs-12",
+                        "Mail Function Working?",
+                        "If enabled, emails will be sent via SMTP. By default it is disabled."
+                      )
+                    : null}
+                  {groupItems
+                    .filter(
+                      (item) =>
+                        !USER_MAIL_KEYS.includes(item.settings_key) &&
+                        item.settings_key !== "issmtp"
+                    )
+                    .map((item) =>
+                      item.settings_input_type === "checkbox" ? (
+                        renderToggleField(
+                          item,
+                          "form-group col-lg-4 col-md-4 col-sm-6 col-xs-12"
+                        )
+                      ) : item.settings_input_type === "text" ? (
                   <div
                     key={item.settings_key}
                     className="form-group col-lg-4 col-md-4 col-sm-6 col-xs-12"
@@ -237,22 +380,24 @@ export function AdminSettingsClient({
                   </div>
                 )
               )}
-            </React.Fragment>
+                </div>
+              </div>
+            </div>
           );
         })}
 
-        <div className="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+        {tab === "email" ? renderUserMailSection() : null}
+
+        <div className="admin-settings-actions">
           <button
             type="submit"
             disabled={saving}
-            className="btn btn-primary btn-lg mt-4"
+            className="btn btn-primary btn-lg"
           >
             {saving ? "SUBMITTING..." : "Submit"}
           </button>
-        </div>
 
-        {tab === "site" ? (
-          <div className="col-lg-12 mt-3">
+          {tab === "site" ? (
             <a
               className="text-danger"
               href={`https://developers.google.com/speed/pagespeed/insights/?url=${encodeURIComponent(
@@ -263,11 +408,9 @@ export function AdminSettingsClient({
             >
               Check Page Speed Now
             </a>
-          </div>
-        ) : null}
+          ) : null}
 
-        {tab === "seo-smo" ? (
-          <div className="col-lg-12 mt-3">
+          {tab === "seo-smo" ? (
             <a
               className="text-danger"
               href="https://developers.facebook.com/tools/debug/"
@@ -276,8 +419,8 @@ export function AdminSettingsClient({
             >
               Facebook Debugger
             </a>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </form>
     );
   };

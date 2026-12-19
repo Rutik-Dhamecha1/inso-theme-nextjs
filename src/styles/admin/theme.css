@@ -574,7 +574,7 @@
 }
 
 /* Forms & Inputs */
-#admin-root .form-group label {
+#admin-root .form-group label:not(.admin-toggle-switch-slider):not(.admin-toggle-field-label) {
   color: var(--admin-black) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
@@ -655,6 +655,12 @@
   border: 1px solid var(--admin-border);
   border-radius: 10px;
   padding: 24px;
+}
+
+#admin-root .tab-content:has(.site-setting) {
+  background-color: transparent;
+  border: none;
+  padding: 0;
 }
 
 /* Leads Table */
@@ -2393,11 +2399,11 @@
 
 #admin-root .banner-switch-track {
   position: relative;
-  width: 44px;
+  width: 42px;
   height: 24px;
   border-radius: 999px;
-  background-color: #dcd8d0;
-  transition: background-color 0.22s ease;
+  background-color: var(--admin-border, #d9d9d9);
+  transition: background-color 0.2s ease;
   flex-shrink: 0;
 }
 
@@ -2408,19 +2414,22 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background-color: var(--admin-white);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: var(--admin-white, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
 }
 
 #admin-root .banner-switch-wrap.is-active .banner-switch-track {
-  background-color: var(--admin-black);
-  box-shadow: inset 0 0 0 1px var(--admin-accent);
+  background-color: var(--admin-accent);
 }
 
 #admin-root .banner-switch-wrap.is-active .banner-switch-thumb {
-  transform: translateX(20px);
-  background-color: var(--admin-accent);
+  transform: translateX(18px);
+}
+
+#admin-root .banner-switch-wrap:focus-visible .banner-switch-track {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
 }
 
 #admin-root .banner-switch-text {
@@ -2573,4 +2582,135 @@
 #admin-root .admin-confirm-delete-btn:hover {
   background-color: #b91c1c !important;
   border-color: #b91c1c !important;
+}
+
+/* Settings Group Cards */
+#admin-root .admin-settings-card {
+  background-color: var(--admin-white, #ffffff);
+  border: 1px solid var(--admin-border, #e5e2dc);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+#admin-root .admin-settings-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #faf8f5 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--admin-border, #e5e2dc);
+  border-left: 4px solid var(--admin-accent, #856d47);
+  padding: 14px 20px;
+}
+
+#admin-root .admin-settings-card-header h4 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--admin-black) !important;
+  letter-spacing: 0.01em;
+}
+
+#admin-root .admin-settings-card-body {
+  padding: 20px 20px 8px;
+}
+
+#admin-root .admin-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+/* Toggle Switch (used for on/off settings like "Send Thank You Email To User") */
+#admin-root .admin-toggle-card {
+  background-color: #faf8f5;
+  border: 1px solid var(--admin-border, #e5e2dc);
+  border-left: 4px solid var(--admin-accent, #856d47);
+  border-radius: 8px;
+  padding: 12px 16px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#admin-root .admin-toggle-card:has(.admin-toggle-switch-input:checked) {
+  background-color: rgba(133, 109, 71, 0.06);
+  border-color: rgba(133, 109, 71, 0.35);
+  border-left-color: var(--admin-accent, #856d47);
+}
+
+#admin-root .admin-toggle-card .form-text {
+  margin-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+#admin-root .admin-toggle-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+
+#admin-root .admin-toggle-field-label {
+  margin: 0 !important;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-black);
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+#admin-root .admin-toggle-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+}
+
+#admin-root .admin-toggle-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#admin-root .admin-toggle-switch-slider {
+  position: absolute;
+  inset: 0;
+  background-color: var(--admin-border, #d9d9d9);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  margin: 0 !important;
+  display: block;
+}
+
+#admin-root .admin-toggle-switch-slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--admin-white, #fff);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+#admin-root .admin-toggle-switch-input:checked + .admin-toggle-switch-slider {
+  background-color: var(--admin-accent);
+}
+
+#admin-root .admin-toggle-switch-input:checked + .admin-toggle-switch-slider::before {
+  transform: translateX(18px);
+}
+
+#admin-root .admin-toggle-switch-input:focus-visible + .admin-toggle-switch-slider {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
 }

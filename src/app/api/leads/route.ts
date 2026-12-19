@@ -157,11 +157,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         crm: crmResult.ok,
-        emailSent: mailResult.sent,
+        emailSent: mailResult.admin.sent,
         mode: "test",
+        // "bcc" is the admin notification preview (unchanged). "user" is only
+        // present when the "Send Thank You Email To User" setting is on.
         mailPreview: {
-          subject: mailResult.subject,
-          body: mailResult.body,
+          bcc: {
+            subject: mailResult.admin.subject,
+            body: mailResult.admin.body,
+          },
+          user: mailResult.user
+            ? {
+                subject: mailResult.user.subject,
+                body: mailResult.user.body,
+              }
+            : null,
         },
       });
     }
@@ -178,7 +188,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       crm: crmResult.ok,
-      emailSent: mailResult.sent,
+      emailSent: mailResult.admin.sent,
       redirectUrl: `/thankyou?${params.toString()}`,
     });
   } catch (err) {
